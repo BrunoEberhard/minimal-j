@@ -16,7 +16,7 @@ Releases are triggered manually, from the developer's machine, on the master bra
   from develop), which would fail the branch/version policy (see guidelines.md) if pushed as its
   own commit - CI rejects a SNAPSHOT on master, and so does the local opt-in pre-commit hook, if
   you have it enabled. Leave the merge commit local; it gets pushed together with the
-  release-version commit in step 1 below, by which point the version is no longer a SNAPSHOT. If
+  release-version commit in step 2 below, by which point the version is no longer a SNAPSHOT. If
   the local hook is enabled and rejects the merge commit itself, that one commit can be made with
   `git commit --no-verify` - it's a transient local state, immediately superseded by release:prepare.
 - pom.xml on master must be on a SNAPSHOT version after the merge (the maven-release-plugin
@@ -29,44 +29,57 @@ Releases are triggered manually, from the developer's machine, on the master bra
 
 ## Release steps
 
+Always use the Maven wrapper `./mvnw` (Maven 3.8.6, see .mvn/wrapper), not a system Maven. With Maven
+3.10 the central-publishing-maven-plugin 0.8.0 puts `maven-metadata-local.xml` and `_remote.repositories`
+into the bundle, and Central rejects it with "Bundle has content that does NOT have a .pom file".
+
 Run from the master branch:
 
 1. ```
-   mvn release:prepare -Psonatype-release -DupdateWorkingCopyVersions=false
+   ./mvnw release:prepare -Psonatype-release -DupdateWorkingCopyVersions=false -DpushChanges=false
    ```
 
    Interactively asks for the release version and the tag name. To run it non-interactively pass them
    explicitly, for example:
 
    ```
-   mvn release:prepare -Psonatype-release -DupdateWorkingCopyVersions=false -DreleaseVersion=2.39.0 -Dtag=minimalj-2.39.0
+   ./mvnw release:prepare -Psonatype-release -DupdateWorkingCopyVersions=false -DpushChanges=false -DreleaseVersion=2.40.0 -Dtag=minimalj-2.40.0
    ```
 
-   By default release:prepare creates two commits on master: one setting the release version, and a
-   second '[maven-release-plugin] prepare for next development iteration' commit that bumps the pom
-   back to a SNAPSHOT. That second commit must be suppressed with `-DupdateWorkingCopyVersions=false`,
-   otherwise master ends up on a SNAPSHOT version afterwards, which violates the branch policy above.
-   With the flag set, only the release-version commit is made, the tag is created, and (by default)
-   the commit and tag are pushed to origin.
+   release:prepare always creates two local commits on master and tags the first one:
+   - '[maven-release-plugin] prepare release minimalj-X' sets the release version (tagged),
+   - a second commit that puts the pom back on a SNAPSHOT. Without `-DupdateWorkingCopyVersions=false`
+     it is 'prepare for next development iteration' (next SNAPSHOT), with the flag it is
+     'rollback changes from release preparation' (the previous SNAPSHOT). The flag does not suppress
+     this commit.
 
-2. ```
-   mvn release:perform -Psonatype-release -Darguments=-Psonatype-release
+   Either way master would end up on a SNAPSHOT, which violates the branch policy (see guidelines.md).
+   `-DpushChanges=false` keeps both commits and the tag local, so the second commit can be dropped
+   before anything is pushed.
+
+2. Drop the second commit and push master and the tag:
+
+   ```
+   git log --oneline -2     # HEAD must be the 'rollback changes ...' commit
+   git reset --hard HEAD~1
+   git push origin master minimalj-2.40.0
+   ```
+
+   release.properties stays (untracked), release:perform needs it. Pushing the release version to
+   master also lets the CI deploy it to GitHub Packages.
+
+3. ```
+   ./mvnw release:perform -Psonatype-release -Darguments=-Psonatype-release
    ```
 
    Checks out the tag into target/checkout and runs 'deploy' there, which builds, signs (gpg) and uploads
-   the artifacts to the Sonatype Central staging area. The `-Darguments=-Psonatype-release` is required
-   because release:perform runs the actual build in a separate, forked Maven process which does not
-   inherit the `-P` flag given on the command line.
+   the artifacts to the Sonatype Central staging area. The tag must already be on origin (step 2).
+   The `-Darguments=-Psonatype-release` is required because release:perform runs the actual build in a
+   separate, forked Maven process which does not inherit the `-P` flag given on the command line. The
+   forked process uses the same Maven installation, so with `./mvnw` it is Maven 3.8.6 as well.
 
-3. Open https://central.sonatype.com/publishing, find the new deployment and click 'Publish'. The
+4. Open https://central.sonatype.com/publishing, find the new deployment and click 'Publish'. The
    sonatype-release profile does not auto-publish, this last step has to be done manually.
-
-4. If release:prepare/perform did not push automatically (pushChanges disabled, or the push failed),
-   push the commits and tag manually:
-
-   ```
-   git push origin master --follow-tags
-   ```
 
 ## After the release
 
@@ -82,3 +95,12 @@ git push origin develop
 
 If pom.xml conflicts on the version line, keep develop's own SNAPSHOT version (develop tracks its
 own next version independently of whatever was just released from master).
+If develop is still on the SNAPSHOT of the version just released (e.g. 2.40.0-SNAPSHOT after releasing
+2.40.0), move it to the next one:
+
+```
+./mvnw versions:set -DnewVersion=2.41.0-SNAPSHOT -DgenerateBackupPoms=false
+```
+
+Projects depending on the minimal-j SNAPSHOT (e.g. lisheane, property `minimalj.version`) then have to
+follow, otherwise they no longer link to the minimal-j sources.
