@@ -119,10 +119,6 @@ public class JsonPageManager implements PageManager {
 						JsonFrontend.setSession(JsonPageManager.this);
 						Subject.setCurrent(subject);
 						handle_(input);
-					} catch (ComponentUnknowException x) {
-						logger.log(Level.WARNING, x.getMessage(), x);
-						output = new JsonOutput();
-						show(visiblePageAndDetailsList.getPageIds(), true);
 					} catch (Exception x) {
 						output.add("error", x.getClass().getSimpleName() + ":\n" + x.getMessage());
 						logger.log(Level.SEVERE, x.getMessage(), x);
@@ -165,23 +161,11 @@ public class JsonPageManager implements PageManager {
 		}
 	}
 
-	private static class ComponentUnknowException extends Exception {
-		private static final long serialVersionUID = 1L;
-
-		public ComponentUnknowException(Object id) {
-			super("Component not registred: " + id);
-		}
+	private JsonComponent getComponentById(Object id) {
+		return componentById.get(id);
 	}
 
-	private JsonComponent getComponentById(Object id) throws ComponentUnknowException {
-		JsonComponent result = componentById.get(id);
-		if (result == null && Configuration.isDevModeActive()) {
-			throw new ComponentUnknowException(id);
-		}
-		return result;
-	}
-
-	private JsonOutput handle_(JsonInput input) throws ComponentUnknowException {
+	private JsonOutput handle_(JsonInput input) {
 		JsonFrontend.setUseInputTypes(Boolean.TRUE.equals(input.getObject("inputTypes")));
 
 		output = new JsonOutput();
@@ -251,7 +235,9 @@ public class JsonPageManager implements PageManager {
 		String actionId = (String) input.getObject(JsonInput.ACTIVATED_ACTION);
 		if (actionId != null) {
 			JsonAction action = (JsonAction) getComponentById(actionId);
-			action.run();
+			if (action != null) {
+				action.run();
+			}
 		}
 
 		Map<String, Object> tableAction = input.get(JsonInput.TABLE_ACTION);
