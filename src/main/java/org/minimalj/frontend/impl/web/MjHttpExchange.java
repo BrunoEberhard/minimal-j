@@ -16,8 +16,17 @@ import java.util.Locale.LanguageRange;
 import java.util.Map;
 import java.util.logging.Logger;
 
+import org.minimalj.application.Configuration;
+
 public abstract class MjHttpExchange {
 	public static final Logger LOG_WEB = Logger.getLogger("WEB");
+
+	/**
+	 * Configuration: true if the application runs behind a proxy that sets X-Forwarded-Host. Otherwise the header is
+	 * ignored, as any client could set it.
+	 */
+	public static final String TRUST_FORWARDED_HOST = "MjTrustForwardedHost";
+	public static final String X_FORWARDED_HOST = "X-Forwarded-Host";
 
 	public abstract String getPath();
 
@@ -38,6 +47,55 @@ public abstract class MjHttpExchange {
 
 	public String getHeader(String name) {
 		throw new RuntimeException(this.getClass().getSimpleName() + " does not support request headers");
+	}
+
+	/**
+	 * The host the request was sent to, for example to distinguish tenants by subdomain. Taken from the Host header,
+	 * behind a proxy from X-Forwarded-Host (only with MjTrustForwardedHost=true).
+	 *
+	 * @return host without port, lower case, without trailing dot. null if missing, invalid or if the implementation
+	 *         doesn't support request headers.
+	 */
+	public String getHost() {
+		try {
+			String host = null;
+			if (Boolean.parseBoolean(Configuration.get(TRUST_FORWARDED_HOST, "false"))) {
+				host = getHeader(X_FORWARDED_HOST);
+				if (host != null && host.contains(",")) {
+					// Several proxies: the first one is the host the browser used
+					host = host.substring(0, host.indexOf(','));
+				}
+			}
+			if (host == null || host.trim().isEmpty()) {
+				host = getHeader("Host");
+			}
+			return normalizeHost(host);
+		} catch (RuntimeException x) {
+			return null;
+		}
+	}
+
+	/**
+	 * @param host value of a Host header, for example Company.Example.com:8443 or [::1]:8080
+	 * @return the host without port, lower case, without trailing dot. null if empty or with invalid characters.
+	 */
+	public static String normalizeHost(String host) {
+		if (host == null) {
+			return null;
+		}
+		host = host.trim().toLowerCase(Locale.ROOT);
+		if (host.startsWith("[")) {
+			int end = host.indexOf(']');
+			return end > 1 && host.substring(1, end).matches("[0-9a-f:.]+") ? host.substring(0, end + 1) : null;
+		}
+		int colon = host.indexOf(':');
+		if (colon >= 0) {
+			host = host.substring(0, colon);
+		}
+		while (host.endsWith(".")) {
+			host = host.substring(0, host.length() - 1);
+		}
+		return !host.isEmpty() && host.length() <= 253 && host.matches("[a-z0-9.-]+") ? host : null;
 	}
 
 	public void addHeader(String string, String string2) {
@@ -162,6 +220,10 @@ public abstract class MjHttpExchange {
 
 		public String getHeader(String name) {
 			return delegate.getHeader(name);
+		}
+
+		public String getHost() {
+			return delegate.getHost();
 		}
 
 		public void addHeader(String string, String string2) {
