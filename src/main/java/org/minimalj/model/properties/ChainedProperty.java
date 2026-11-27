@@ -12,10 +12,12 @@ public class ChainedProperty implements Property {
 
 	private final Property property1;
 	private final Property property2;
-
+	private final int hash;
+	
 	public ChainedProperty(Property property1, Property property2) {
 		this.property1 = Objects.requireNonNull(property1);
 		this.property2 = Objects.requireNonNull(property2);
+		hash = getPath().hashCode();
 	}
 
 	public List<Property> getChain() {
@@ -105,4 +107,13 @@ public class ChainedProperty implements Property {
 		return property1.toString() + "." + property2.toString();
 	}
 
+	@Override
+	public int hashCode() {
+		return hash;
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		return obj instanceof Property && ((Property) obj).getPath().equals(getPath());
+	}
 }
