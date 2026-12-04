@@ -488,6 +488,28 @@ public class EntityReaderWriterTest {
 		Assert.assertTrue(copy.items.isEmpty());
 	}
 
+	public static class WithImmutableLists {
+		public List<Item> empty = List.of();
+		public List<Item> filled = List.of(new Item());
+		public List<String> emptyCollection = java.util.Collections.emptyList();
+	}
+
+	@Test
+	public void testImmutableListIsReplaced() throws IOException {
+		WithImmutableLists original = new WithImmutableLists();
+		Item item = new Item();
+		item.text = "written";
+		original.empty = new ArrayList<>(List.of(item));
+		original.filled = new ArrayList<>();
+		original.emptyCollection = new ArrayList<>(List.of("a", "b"));
+
+		WithImmutableLists copy = (WithImmutableLists) roundTrip(original);
+		Assert.assertEquals(1, copy.empty.size());
+		Assert.assertEquals("written", copy.empty.get(0).text);
+		Assert.assertTrue(copy.filled.isEmpty());
+		Assert.assertEquals(List.of("a", "b"), copy.emptyCollection);
+	}
+
 	// ---------- writer / reader stream symmetry ----------
 
 	@Test

@@ -205,15 +205,10 @@ public class EntityReader {
 				// null list, see EntityWriter
 				value = null;
 			} else {
-				if (value == null) {
-					value = new ArrayList<>(size);
-				} else {
-					// the field may be initialized with elements by the class
-					((List) value).clear();
-					if (value instanceof ArrayList)
-						((ArrayList) value).ensureCapacity(size);
-				}
-				List list = (List) value;
+				// always a new list: a list initialized by the class may
+				// contain elements or be immutable (List.of, emptyList)
+				List list = new ArrayList<>(size);
+				value = list;
 				Class<?> listClass = GenericUtils.getGenericClass(field);
 				for (int i = 0; i<size; i++) {
 					list.add(readValue(listClass));
