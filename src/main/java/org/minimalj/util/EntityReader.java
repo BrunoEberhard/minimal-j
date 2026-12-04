@@ -10,6 +10,7 @@ import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.logging.Logger;
@@ -162,9 +163,23 @@ public class EntityReader {
 			throw new RuntimeException(x);
 		}
 		
-		if (value instanceof Set) {
+		if (Set.class.isAssignableFrom(fieldClazz)) {
 			int asInt = dis.readInt();
-			EnumUtils.fillSet(asInt, fieldClazz, (Set) value);
+			if (asInt < 0) {
+				// null set, see EntityWriter
+				value = null;
+			} else {
+				Set set;
+				if (value == null) {
+					set = new HashSet<>();
+					value = set;
+				} else {
+					set = (Set) value;
+					set.clear();
+				}
+				Class<?> elementClass = GenericUtils.getGenericClass(field.getGenericType());
+				EnumUtils.fillSet(asInt, elementClass, set);
+			}
 		} else if (List.class.isAssignableFrom(fieldClazz)) {
 			int size = dis.readInt();
 			if (size < 0) {

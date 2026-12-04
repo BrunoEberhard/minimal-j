@@ -329,6 +329,14 @@ public class EntityReaderWriterTest {
 	}
 
 	@Test
+	public void testNullSetOfEnums() throws IOException {
+		WithSet original = new WithSet();
+		original.colors = null;
+		WithSet copy = (WithSet) roundTrip(original);
+		Assert.assertNull(copy.colors);
+	}
+
+	@Test
 	public void testByteArray() throws IOException {
 		WithBytes original = new WithBytes();
 		original.data = new byte[] { 1, 2, 3, -4, 127, -128 };
