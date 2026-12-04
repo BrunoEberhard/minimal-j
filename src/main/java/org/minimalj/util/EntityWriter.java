@@ -44,8 +44,8 @@ public class EntityWriter {
 					fieldClass = String.class;
 					value = value != null ? value.toString() : null;
 				}
-				if (value == null && (List.class.isAssignableFrom(fieldClass) || Set.class.isAssignableFrom(fieldClass))) {
-					// -1 marks a null list or set (an empty one is written as 0)
+				if (value == null && (List.class.isAssignableFrom(fieldClass) || Set.class.isAssignableFrom(fieldClass) || fieldClass.isArray())) {
+					// -1 marks a null list, set or array (an empty one is written as 0)
 					dos.writeInt(-1);
 					continue;
 				}

@@ -82,6 +82,12 @@ public class EntityReaderWriterTest {
 		public byte[] data;
 	}
 
+	public static class WithArrays {
+		public int[] ints;
+		public String[] strings;
+		public Item[] items;
+	}
+
 	public static class WithDefaults {
 		public String name = "default";
 		public Color color = Color.BLUE;
@@ -368,6 +374,35 @@ public class EntityReaderWriterTest {
 		original.data = new byte[] { 1, 2, 3, -4, 127, -128 };
 		WithBytes copy = (WithBytes) roundTrip(original);
 		Assert.assertArrayEquals(original.data, copy.data);
+	}
+
+	@Test
+	public void testArraysOfOtherTypes() throws IOException {
+		WithArrays original = new WithArrays();
+		original.ints = new int[] { 1, -2, Integer.MAX_VALUE };
+		original.strings = new String[] { "a", null, "" };
+		Item item = new Item();
+		item.text = "in array";
+		item.quantity = 5;
+		original.items = new Item[] { item, null };
+
+		WithArrays copy = (WithArrays) roundTrip(original);
+		Assert.assertArrayEquals(original.ints, copy.ints);
+		Assert.assertArrayEquals(original.strings, copy.strings);
+		Assert.assertEquals(2, copy.items.length);
+		Assert.assertEquals("in array", copy.items[0].text);
+		Assert.assertEquals(5, copy.items[0].quantity);
+		Assert.assertNull(copy.items[1]);
+	}
+
+	@Test
+	public void testEmptyAndNullArrays() throws IOException {
+		WithArrays original = new WithArrays();
+		original.ints = new int[0];
+		WithArrays copy = (WithArrays) roundTrip(original);
+		Assert.assertEquals(0, copy.ints.length);
+		Assert.assertNull(copy.strings);
+		Assert.assertNull(copy.items);
 	}
 
 	@Test

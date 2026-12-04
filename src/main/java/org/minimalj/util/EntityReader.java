@@ -45,8 +45,22 @@ public class EntityReader {
 			return EnumUtils.valueList((Class) clazz).get(b - 1);
 		} else if (List.class.isAssignableFrom(clazz)) {
 			throw new IllegalArgumentException();
+		} else if (clazz.isArray()) {
+			// no marker byte: length -1 marks a null array, see EntityWriter
+			int length = dis.readInt();
+			if (length < 0) {
+				return null;
+			}
+			Class<?> componentClass = clazz.getComponentType();
+			// elements are written as boxed values with their own marker
+			Class<?> elementClass = boxedClass(componentClass);
+			Object array = Array.newInstance(componentClass, length);
+			for (int i = 0; i<length; i++) {
+				Array.set(array, i, readValue(elementClass));
+			}
+			return array;
 		}
-		
+
 		int b = dis.read();
 		if (b == 0) {
 			return null;
@@ -69,16 +83,18 @@ public class EntityReader {
 			return readLocalTime(dis);
 		} else if (LocalDateTime.class.isAssignableFrom(clazz)) {
 			return readLocalDateTime(dis);
-		} else if (clazz.isArray()) {
-			int length = dis.readInt();
-			Object objects = Array.newInstance(clazz, length);
-			for (int i = 0; i<length; i++) {
-				Array.set(objects, i, readValue(clazz));
-			}
-			return objects;
 		} else {
 			return readEntity(clazz);
 		}
+	}
+
+	private static Class<?> boxedClass(Class<?> clazz) {
+		if (clazz == Byte.TYPE) return Byte.class;
+		if (clazz == Short.TYPE) return Short.class;
+		if (clazz == Integer.TYPE) return Integer.class;
+		if (clazz == Long.TYPE) return Long.class;
+		if (clazz == Boolean.TYPE) return Boolean.class;
+		return clazz;
 	}
 
 	private static LocalDate readLocalDate(DataInputStream dis) throws IOException {
