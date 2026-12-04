@@ -3,6 +3,7 @@ package org.minimalj.util;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -40,6 +41,7 @@ public class EntityReaderWriterTest {
 		public Color color;
 		public Object id;
 		public Address address;
+		public BigDecimal amount;
 	}
 
 	public static class Base {
@@ -68,6 +70,10 @@ public class EntityReaderWriterTest {
 
 	public static class WithNullList {
 		public List<Item> items;
+	}
+
+	public static class WithDecimals {
+		public List<BigDecimal> amounts;
 	}
 
 	public static class WithStringList {
@@ -127,6 +133,7 @@ public class EntityReaderWriterTest {
 		s.address = new Address();
 		s.address.street = "Main Street";
 		s.address.number = 7;
+		s.amount = new BigDecimal("1234.50");
 		return s;
 	}
 
@@ -151,6 +158,7 @@ public class EntityReaderWriterTest {
 		Assert.assertEquals(original.id, copy.id);
 		Assert.assertEquals(original.address.street, copy.address.street);
 		Assert.assertEquals(original.address.number, copy.address.number);
+		Assert.assertEquals(original.amount, copy.amount);
 	}
 
 	@Test
@@ -170,6 +178,34 @@ public class EntityReaderWriterTest {
 		Assert.assertNull(copy.color);
 		Assert.assertNull(copy.id);
 		Assert.assertNull(copy.address);
+		Assert.assertNull(copy.amount);
+	}
+
+	@Test
+	public void testBigDecimalVariants() throws IOException {
+		BigDecimal[] values = {
+				BigDecimal.ZERO,
+				new BigDecimal("0.00"),
+				new BigDecimal("-12.345"),
+				new BigDecimal("1E+3"),
+				new BigDecimal("123456789012345678901234567890.123456789"),
+		};
+		for (BigDecimal value : values) {
+			Simple s = new Simple();
+			s.amount = value;
+			// equals also compares the scale
+			Assert.assertEquals("amount " + value, value, ((Simple) roundTrip(s)).amount);
+		}
+	}
+
+	@Test
+	public void testListOfBigDecimals() throws IOException {
+		WithDecimals original = new WithDecimals();
+		original.amounts = new ArrayList<>();
+		original.amounts.add(new BigDecimal("1.10"));
+		original.amounts.add(null);
+		WithDecimals copy = (WithDecimals) roundTrip(original);
+		Assert.assertEquals(original.amounts, copy.amounts);
 	}
 
 	@Test

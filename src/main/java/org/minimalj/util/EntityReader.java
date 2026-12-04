@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -67,6 +68,8 @@ public class EntityReader {
 		}
 		if (clazz == String.class) {
 			return readString(b);
+		} else if (clazz == BigDecimal.class) {
+			return new BigDecimal(readString(b));
 		} else if (clazz == Byte.class) {
 			return (byte) dis.read();
 		} else if (clazz == Short.class) {

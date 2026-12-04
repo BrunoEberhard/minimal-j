@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.OutputStream;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -75,6 +76,9 @@ public class EntityWriter {
 
 		if (clazz == String.class) {
 			writeString((String) value);
+		} else if (clazz == BigDecimal.class) {
+			// as String, keeps the scale. The chunk count of the String is the marker
+			writeString(value.toString());
 		} else  if (clazz == Byte.TYPE) {
 			dos.write((Byte) value);
 		} else if (clazz == Short.TYPE) {
