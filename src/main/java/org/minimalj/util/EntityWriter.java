@@ -58,11 +58,12 @@ public class EntityWriter {
 	}
 
 	private void writeIfNotNull(Object value) throws IOException {
-		if (value != null) {
-    		dos.write(1);
+		if (value == null) {
+			dos.write(0);
+		} else if (!writeValue(value, value.getClass())) {
+			// entity: marker 1 followed by its fields. Basic values write their own marker.
+			dos.write(1);
 			writeObject(value);
-		} else {
-    		dos.write(0);
 		}
 	}
 

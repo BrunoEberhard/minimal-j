@@ -60,6 +60,12 @@ public class EntityReaderWriterTest {
 		public List<Item> items;
 	}
 
+	public static class WithBasicLists {
+		public List<Integer> numbers;
+		public List<Color> colors;
+		public List<LocalDate> dates;
+	}
+
 	public static class WithNullList {
 		public List<Item> items;
 	}
@@ -326,6 +332,26 @@ public class EntityReaderWriterTest {
 	public void testEmptySetOfEnums() throws IOException {
 		WithSet copy = (WithSet) roundTrip(new WithSet());
 		Assert.assertTrue(copy.colors.isEmpty());
+	}
+
+	@Test
+	public void testListOfBasicTypes() throws IOException {
+		WithBasicLists original = new WithBasicLists();
+		original.numbers = new ArrayList<>();
+		original.numbers.add(1);
+		original.numbers.add(null);
+		original.numbers.add(-3);
+		original.colors = new ArrayList<>();
+		original.colors.add(Color.BLUE);
+		original.colors.add(null);
+		original.dates = new ArrayList<>();
+		original.dates.add(LocalDate.of(2020, 5, 17));
+		original.dates.add(null);
+
+		WithBasicLists copy = (WithBasicLists) roundTrip(original);
+		Assert.assertEquals(original.numbers, copy.numbers);
+		Assert.assertEquals(original.colors, copy.colors);
+		Assert.assertEquals(original.dates, copy.dates);
 	}
 
 	@Test
