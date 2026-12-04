@@ -142,6 +142,13 @@ public class EntityReader {
 		return object;
 	}
 
+	/**
+	 * Values of these types can't be filled in place (deepCopy), they must be replaced.
+	 */
+	private static boolean isImmutable(Class<?> clazz) {
+		return clazz.isPrimitive() || clazz.isEnum() || clazz.isArray() || clazz.getName().startsWith("java.");
+	}
+
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public void readField(Object object, Field field) throws IOException {
 		Class<?> fieldClazz = field.getType();
@@ -160,20 +167,25 @@ public class EntityReader {
 			EnumUtils.fillSet(asInt, fieldClazz, (Set) value);
 		} else if (List.class.isAssignableFrom(fieldClazz)) {
 			int size = dis.readInt();
-			if (value == null) {
-				value = new ArrayList<>(size);
+			if (size < 0) {
+				// null list, see EntityWriter
+				value = null;
 			} else {
-				if (value instanceof ArrayList)
-					((ArrayList) value).ensureCapacity(size);
-			}
-			List list = (List) value;
-			Class<?> listClass = GenericUtils.getGenericClass(field);
-			for (int i = 0; i<size; i++) {
-				list.add(readValue(listClass));
+				if (value == null) {
+					value = new ArrayList<>(size);
+				} else {
+					if (value instanceof ArrayList)
+						((ArrayList) value).ensureCapacity(size);
+				}
+				List list = (List) value;
+				Class<?> listClass = GenericUtils.getGenericClass(field);
+				for (int i = 0; i<size; i++) {
+					list.add(readValue(listClass));
+				}
 			}
 		} else {
 			Object readValue = readValue(fieldClazz);
-			if (value != null && !fieldClazz.isPrimitive()) {
+			if (value != null && readValue != null && !isImmutable(fieldClazz)) {
 				CloneHelper.deepCopy(readValue, value);
 			} else {
 				value = readValue;
