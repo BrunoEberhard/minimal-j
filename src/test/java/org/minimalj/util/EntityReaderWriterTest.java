@@ -8,6 +8,8 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -471,7 +473,7 @@ public class EntityReaderWriterTest {
 	}
 
 	public static class WithInitializedList {
-		public List<Item> items = new ArrayList<>(List.of(new Item()));
+		public List<Item> items = new ArrayList<>(Collections.singletonList(new Item()));
 	}
 
 	@Test
@@ -489,8 +491,8 @@ public class EntityReaderWriterTest {
 	}
 
 	public static class WithImmutableLists {
-		public List<Item> empty = List.of();
-		public List<Item> filled = List.of(new Item());
+		public List<Item> empty = Collections.emptyList();
+		public List<Item> filled = Collections.singletonList(new Item());
 		public List<String> emptyCollection = java.util.Collections.emptyList();
 	}
 
@@ -499,15 +501,18 @@ public class EntityReaderWriterTest {
 		WithImmutableLists original = new WithImmutableLists();
 		Item item = new Item();
 		item.text = "written";
-		original.empty = new ArrayList<>(List.of(item));
+		original.empty = new ArrayList<>(Collections.singletonList(item));
 		original.filled = new ArrayList<>();
-		original.emptyCollection = new ArrayList<>(List.of("a", "b"));
+		List<String> abList = new ArrayList<>();
+		abList.add("a");
+		abList.add("b");
+		original.emptyCollection = new ArrayList<>(abList);
 
 		WithImmutableLists copy = (WithImmutableLists) roundTrip(original);
 		Assert.assertEquals(1, copy.empty.size());
 		Assert.assertEquals("written", copy.empty.get(0).text);
 		Assert.assertTrue(copy.filled.isEmpty());
-		Assert.assertEquals(List.of("a", "b"), copy.emptyCollection);
+		Assert.assertEquals(abList, copy.emptyCollection);
 	}
 
 	public enum Enum32 { A0, A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20, A21, A22, A23, A24, A25, A26, A27, A28, A29, A30, A31 }
@@ -533,7 +538,7 @@ public class EntityReaderWriterTest {
 	@Test
 	public void testSetWithAll32Values() throws IOException {
 		WithEnum32 original = new WithEnum32();
-		original.set.addAll(List.of(Enum32.values()));
+		Arrays.stream(Enum32.values()).forEach(e -> original.set.add(e));
 		// bit mask is -1
 		Assert.assertEquals(original.set, ((WithEnum32) roundTrip(original)).set);
 	}
@@ -550,7 +555,7 @@ public class EntityReaderWriterTest {
 		for (int ordinal : new int[] { 0, 126, 127, 128, 252, 253, 254, 255, 299 }) {
 			WithEnum300 original = new WithEnum300();
 			original.value = Enum300.values()[ordinal];
-			original.values = new ArrayList<>(List.of(Enum300.values()[ordinal]));
+			original.values = new ArrayList<>(Collections.singletonList(Enum300.values()[ordinal]));
 			original.values.add(null);
 			WithEnum300 copy = (WithEnum300) roundTrip(original);
 			Assert.assertEquals(original.value, copy.value);
