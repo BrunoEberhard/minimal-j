@@ -470,6 +470,24 @@ public class EntityReaderWriterTest {
 		Assert.assertNull(copy.color);
 	}
 
+	public static class WithInitializedList {
+		public List<Item> items = new ArrayList<>(List.of(new Item()));
+	}
+
+	@Test
+	public void testInitializedListIsReplaced() throws IOException {
+		// elements added by the constructor must not remain in the read list
+		WithInitializedList original = new WithInitializedList();
+		original.items.get(0).text = "written";
+		WithInitializedList copy = (WithInitializedList) roundTrip(original);
+		Assert.assertEquals(1, copy.items.size());
+		Assert.assertEquals("written", copy.items.get(0).text);
+
+		original.items.clear();
+		copy = (WithInitializedList) roundTrip(original);
+		Assert.assertTrue(copy.items.isEmpty());
+	}
+
 	// ---------- writer / reader stream symmetry ----------
 
 	@Test

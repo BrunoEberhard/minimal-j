@@ -208,6 +208,8 @@ public class EntityReader {
 				if (value == null) {
 					value = new ArrayList<>(size);
 				} else {
+					// the field may be initialized with elements by the class
+					((List) value).clear();
 					if (value instanceof ArrayList)
 						((ArrayList) value).ensureCapacity(size);
 				}
