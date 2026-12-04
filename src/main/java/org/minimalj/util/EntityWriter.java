@@ -45,8 +45,8 @@ public class EntityWriter {
 					fieldClass = String.class;
 					value = value != null ? value.toString() : null;
 				}
-				if (value == null && (List.class.isAssignableFrom(fieldClass) || Set.class.isAssignableFrom(fieldClass) || fieldClass.isArray())) {
-					// -1 marks a null list, set or array (an empty one is written as 0)
+				if (value == null && (List.class.isAssignableFrom(fieldClass) || fieldClass.isArray())) {
+					// -1 marks a null list or array (an empty one is written as 0)
 					dos.writeInt(-1);
 					continue;
 				}
@@ -118,9 +118,9 @@ public class EntityWriter {
 				writeIfNotNull(Array.get(value, i));
 			}
 		} else if (value instanceof Set<?>) {
-			Set<?> set = (Set<?>) value;
-			int asInt = EnumUtils.getInt(set);
-			dos.writeInt(asInt);
+			// marker needed: with an enum of 32 values every int is a valid bit mask
+			dos.write(1);
+			dos.writeInt(EnumUtils.getInt((Set<?>) value));
 		} else if (value instanceof LocalDate) {
 			dos.write(1); // ok, year is probably not 0 but still
 			write((LocalDate) value);
@@ -131,11 +131,24 @@ public class EntityWriter {
 			dos.write(1);
 			write((LocalDateTime) value);
 		} else if (Enum.class.isAssignableFrom(clazz)) {
-			dos.writeByte(((Enum<?>) value).ordinal() + 1);
+			writeEnum((Enum<?>) value);
 		} else {
 			return false;
 		}
 		return true;
+	}
+
+	/**
+	 * ordinal + 1 as unsigned byte (0 is null). Larger ordinals as 255 followed by the ordinal as int.
+	 */
+	private void writeEnum(Enum<?> value) throws IOException {
+		int ordinal = value.ordinal();
+		if (ordinal < 254) {
+			dos.write(ordinal + 1);
+		} else {
+			dos.write(255);
+			dos.writeInt(ordinal);
+		}
 	}
 
     private void write(LocalDate value) throws IOException {

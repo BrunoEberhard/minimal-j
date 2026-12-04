@@ -41,9 +41,11 @@ public class EntityReader {
 		} else if (clazz == Boolean.TYPE) {
 			return dis.read() != 0;
 		} else if (Enum.class.isAssignableFrom(clazz)) {
-			byte b = dis.readByte();
+			// see EntityWriter.writeEnum
+			int b = dis.readUnsignedByte();
 			if (b == 0) return null;
-			return EnumUtils.valueList((Class) clazz).get(b - 1);
+			int ordinal = b < 255 ? b - 1 : dis.readInt();
+			return EnumUtils.valueList((Class) clazz).get(ordinal);
 		} else if (List.class.isAssignableFrom(clazz)) {
 			throw new IllegalArgumentException();
 		} else if (clazz.isArray()) {
@@ -183,11 +185,11 @@ public class EntityReader {
 		}
 		
 		if (Set.class.isAssignableFrom(fieldClazz)) {
-			int asInt = dis.readInt();
-			if (asInt < 0) {
+			if (dis.readUnsignedByte() == 0) {
 				// null set, see EntityWriter
 				value = null;
 			} else {
+				int asInt = dis.readInt();
 				Set set;
 				if (value == null) {
 					set = new HashSet<>();
