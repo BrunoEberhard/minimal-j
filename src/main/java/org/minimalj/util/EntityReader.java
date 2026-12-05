@@ -5,11 +5,13 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.logging.Logger;
@@ -39,19 +41,37 @@ public class EntityReader {
 		} else if (clazz == Boolean.TYPE) {
 			return dis.read() != 0;
 		} else if (Enum.class.isAssignableFrom(clazz)) {
-			byte b = dis.readByte();
+			// see EntityWriter.writeEnum
+			int b = dis.readUnsignedByte();
 			if (b == 0) return null;
-			return EnumUtils.valueList((Class) clazz).get(b - 1);
+			int ordinal = b < 255 ? b - 1 : dis.readInt();
+			return EnumUtils.valueList((Class) clazz).get(ordinal);
 		} else if (List.class.isAssignableFrom(clazz)) {
 			throw new IllegalArgumentException();
+		} else if (clazz.isArray()) {
+			// no marker byte: length -1 marks a null array, see EntityWriter
+			int length = dis.readInt();
+			if (length < 0) {
+				return null;
+			}
+			Class<?> componentClass = clazz.getComponentType();
+			// elements are written as boxed values with their own marker
+			Class<?> elementClass = boxedClass(componentClass);
+			Object array = Array.newInstance(componentClass, length);
+			for (int i = 0; i<length; i++) {
+				Array.set(array, i, readValue(elementClass));
+			}
+			return array;
 		}
-		
+
 		int b = dis.read();
 		if (b == 0) {
 			return null;
 		}
 		if (clazz == String.class) {
 			return readString(b);
+		} else if (clazz == BigDecimal.class) {
+			return new BigDecimal(readString(b));
 		} else if (clazz == Byte.class) {
 			return (byte) dis.read();
 		} else if (clazz == Short.class) {
@@ -68,16 +88,18 @@ public class EntityReader {
 			return readLocalTime(dis);
 		} else if (LocalDateTime.class.isAssignableFrom(clazz)) {
 			return readLocalDateTime(dis);
-		} else if (clazz.isArray()) {
-			int length = dis.readInt();
-			Object objects = Array.newInstance(clazz, length);
-			for (int i = 0; i<length; i++) {
-				Array.set(objects, i, readValue(clazz));
-			}
-			return objects;
 		} else {
 			return readEntity(clazz);
 		}
+	}
+
+	private static Class<?> boxedClass(Class<?> clazz) {
+		if (clazz == Byte.TYPE) return Byte.class;
+		if (clazz == Short.TYPE) return Short.class;
+		if (clazz == Integer.TYPE) return Integer.class;
+		if (clazz == Long.TYPE) return Long.class;
+		if (clazz == Boolean.TYPE) return Boolean.class;
+		return clazz;
 	}
 
 	private static LocalDate readLocalDate(DataInputStream dis) throws IOException {
@@ -142,6 +164,13 @@ public class EntityReader {
 		return object;
 	}
 
+	/**
+	 * Values of these types can't be filled in place (deepCopy), they must be replaced.
+	 */
+	private static boolean isImmutable(Class<?> clazz) {
+		return clazz.isPrimitive() || clazz.isEnum() || clazz.isArray() || clazz.getName().startsWith("java.");
+	}
+
 	@SuppressWarnings({ "rawtypes", "unchecked" })
 	public void readField(Object object, Field field) throws IOException {
 		Class<?> fieldClazz = field.getType();
@@ -155,25 +184,41 @@ public class EntityReader {
 			throw new RuntimeException(x);
 		}
 		
-		if (value instanceof Set) {
-			int asInt = dis.readInt();
-			EnumUtils.fillSet(asInt, fieldClazz, (Set) value);
+		if (Set.class.isAssignableFrom(fieldClazz)) {
+			if (dis.readUnsignedByte() == 0) {
+				// null set, see EntityWriter
+				value = null;
+			} else {
+				int asInt = dis.readInt();
+				Set set;
+				if (value == null) {
+					set = new HashSet<>();
+					value = set;
+				} else {
+					set = (Set) value;
+					set.clear();
+				}
+				Class<?> elementClass = GenericUtils.getGenericClass(field.getGenericType());
+				EnumUtils.fillSet(asInt, elementClass, set);
+			}
 		} else if (List.class.isAssignableFrom(fieldClazz)) {
 			int size = dis.readInt();
-			if (value == null) {
-				value = new ArrayList<>(size);
+			if (size < 0) {
+				// null list, see EntityWriter
+				value = null;
 			} else {
-				if (value instanceof ArrayList)
-					((ArrayList) value).ensureCapacity(size);
-			}
-			List list = (List) value;
-			Class<?> listClass = GenericUtils.getGenericClass(field);
-			for (int i = 0; i<size; i++) {
-				list.add(readValue(listClass));
+				// always a new list: a list initialized by the class may
+				// contain elements or be immutable (List.of, emptyList)
+				List list = new ArrayList<>(size);
+				value = list;
+				Class<?> listClass = GenericUtils.getGenericClass(field);
+				for (int i = 0; i<size; i++) {
+					list.add(readValue(listClass));
+				}
 			}
 		} else {
 			Object readValue = readValue(fieldClazz);
-			if (value != null && !fieldClazz.isPrimitive()) {
+			if (value != null && readValue != null && !isImmutable(fieldClazz)) {
 				CloneHelper.deepCopy(readValue, value);
 			} else {
 				value = readValue;

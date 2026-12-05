@@ -44,6 +44,9 @@ public class WhereClause<T> {
 				value = IdUtils.getId(value);
 			}
 			whereStatement(fieldCriteria.getPath(), fieldCriteria.getOperator(), value);
+			if (table.isHistorized()) {
+				clause = "(" + clause + " AND historized = 0)";
+			}
 		} else if (query instanceof SearchCriteria) {
 			SearchCriteria searchCriteria = (SearchCriteria) query;
 			String searchLowerCase = convertUserSearch(searchCriteria.getQuery()).toLowerCase();
@@ -177,9 +180,13 @@ public class WhereClause<T> {
 		}
 	}
 
-	private static String whereStatement(AbstractTable<?> table, String wholeFieldPath, String criteriaString) {
+	static String whereStatement(AbstractTable<?> table, String wholeFieldPath, String criteriaString) {
 		if ("id".equals(wholeFieldPath)) {
 			return wholeFieldPath + " " + criteriaString;
+		}
+		String listStatement = listWhereStatement(table, wholeFieldPath, criteriaString);
+		if (listStatement != null) {
+			return listStatement;
 		}
 		String fieldPath = wholeFieldPath;
 		String column;
@@ -204,6 +211,21 @@ public class WhereClause<T> {
 		} else {
 			return column + " " + criteriaString;
 		}
+	}
+
+	/**
+	 * @return where statement for a path into a list or null if the path doesn't start with a list
+	 */
+	private static String listWhereStatement(AbstractTable<?> table, String wholeFieldPath, String criteriaString) {
+		if (table instanceof Table) {
+			for (Map.Entry<Property, ListTable> entry : ((Table<?>) table).lists.entrySet()) {
+				String listPath = entry.getKey().getPath() + ".";
+				if (wholeFieldPath.startsWith(listPath)) {
+					return ((AbstractTable<?>) entry.getValue()).elementWhereStatement(wholeFieldPath.substring(listPath.length()), criteriaString);
+				}
+			}
+		}
+		return null;
 	}
 
 	private String criteriaString(FieldOperator criteriaOperator, Object value) {

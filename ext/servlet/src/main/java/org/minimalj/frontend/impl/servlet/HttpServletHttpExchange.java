@@ -5,7 +5,6 @@ import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Map;
 
 import javax.servlet.http.HttpServletRequest;
@@ -32,6 +31,11 @@ public class HttpServletHttpExchange extends MjHttpExchange {
 	}
 
 	@Override
+	public String getMethod() {
+		return request.getMethod();
+	}
+
+	@Override
 	public InputStream getRequest() {
 		try {
 			return request.getInputStream();
@@ -40,9 +44,23 @@ public class HttpServletHttpExchange extends MjHttpExchange {
 		}
 	}
 
+	/**
+	 * Only the parameters of the query string. A form in the body is read by the handler itself with getRequest(),
+	 * otherwise the body would already be consumed.
+	 */
 	@Override
 	public Map<String, Collection<String>> getParameters() {
-		return Collections.emptyMap();
+		return decodeParameters(request.getQueryString());
+	}
+
+	@Override
+	public String getHeader(String name) {
+		return request.getHeader(name);
+	}
+
+	@Override
+	public void addHeader(String name, String value) {
+		response.addHeader(name, value);
 	}
 
 	@Override
