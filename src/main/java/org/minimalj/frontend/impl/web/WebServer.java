@@ -5,11 +5,9 @@ import java.io.FileInputStream;
 import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.InetSocketAddress;
 import java.nio.charset.Charset;
-import java.nio.charset.StandardCharsets;
 import java.security.KeyManagementException;
 import java.security.KeyStore;
 import java.security.KeyStoreException;
@@ -17,7 +15,6 @@ import java.security.NoSuchAlgorithmException;
 import java.security.UnrecoverableKeyException;
 import java.security.cert.CertificateException;
 import java.util.Collection;
-import java.util.Map;
 import java.util.concurrent.Executors;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -73,13 +70,8 @@ public class WebServer {
 		}
 
 		@Override
-		public Map<String, Collection<String>> getParameters() {
-			if (exchange.getRequestMethod().equals("GET")) {
-				return decodeParameters(exchange.getRequestURI().getQuery());
-			} else {
-				String requestBody = convertStreamToString(exchange.getRequestBody());
-				return decodeParameters(requestBody);
-			}
+		public String getQueryString() {
+			return exchange.getRequestURI().getRawQuery();
 		}
 
 		@Override
@@ -245,15 +237,6 @@ public class WebServer {
 
 		sslContext.init(keyManagerFactory.getKeyManagers(), null, null);
 		return sslContext;
-	}
-
-	public static String convertStreamToString(InputStream is) {
-		try (InputStreamReader ir = new InputStreamReader(is, StandardCharsets.UTF_8)) {
-			// Replace with readAllBytes of Java in higher versions
-			return new String(readAllBytes(is), StandardCharsets.UTF_8);
-		} catch (IOException x) {
-			throw new RuntimeException(x);
-		}
 	}
 
 	public static byte[] readAllBytes(InputStream inputStream) throws IOException {

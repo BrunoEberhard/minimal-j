@@ -22,14 +22,14 @@ public class ThymeRequest {
 	private final MjHttpExchange exchange;
 	private final String path;
 	private Map<String, Object> context;
-	private final Map<String, ? extends Collection<String>> parameters;
+	// read only when needed. For a POST the body may be needed by the next handler
+	private Map<String, ? extends Collection<String>> parameters;
 	private boolean responseSent = false;
 
 	ThymeRequest(TemplateEngine templateEngine, MjHttpExchange exchange) {
 		this.templateEngine = templateEngine;
 		this.exchange = exchange;
 		this.path = StringUtils.isEmpty(exchange.getPath()) ? "/" : exchange.getPath();
-		this.parameters = exchange.getParameters();
 	}
 
 	private Map<String, Object> getContext() {
@@ -45,8 +45,6 @@ public class ThymeRequest {
 
 			context.put("thymePage", exchange instanceof WebApplicationPageExchange);
 
-			context.put("parameters", parameters);
-
 			context.put("backend", Backend.getInstance());
 		}
 		return context;
@@ -57,6 +55,9 @@ public class ThymeRequest {
 	}
 
 	public Map<String, ? extends Collection<String>> getParameters() {
+		if (parameters == null) {
+			parameters = exchange.getParameters();
+		}
 		return parameters;
 	}
 
@@ -86,7 +87,9 @@ public class ThymeRequest {
 			throw new IllegalStateException("Already send response. Cannont use " + templateName);
 		}
 
-		Context context = new Context(LocaleContext.getCurrent(), getContext());
+		Map<String, Object> variables = getContext();
+		variables.put("parameters", getParameters());
+		Context context = new Context(LocaleContext.getCurrent(), variables);
 		String response = templateEngine.process(templateName, context);
 		exchange.sendResponse(statusCode, response, "text/html");
 		responseSent = true;

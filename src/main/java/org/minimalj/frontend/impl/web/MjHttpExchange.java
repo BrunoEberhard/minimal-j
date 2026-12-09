@@ -38,7 +38,25 @@ public abstract class MjHttpExchange {
 
 	public abstract InputStream getRequest();
 
-	public abstract Map<String, ? extends Collection<String>> getParameters();
+	/**
+	 * Needed for the default implementation of {@link #getParameters()}.
+	 * 
+	 * @return the query string of the url, not decoded, without '?'. Can be
+	 *         <code>null</code>
+	 */
+	public String getQueryString() {
+		throw new RuntimeException(this.getClass().getSimpleName() + " does not support query string");
+	}
+
+	/**
+	 * For a GET the parameters come from the query string. For other methods only
+	 * the body of a posted html form is read (see {@link #readFormBody()}).
+	 * 
+	 * @return the parameters of the request
+	 */
+	public Map<String, ? extends Collection<String>> getParameters() {
+		return decodeParameters("GET".equals(getMethod()) ? getQueryString() : readFormBody());
+	}
 
 	public String getParameter(String name) {
 		Collection<String> values = getParameters().get(name);
@@ -128,6 +146,29 @@ public abstract class MjHttpExchange {
 		return Locale.getDefault();
 	}
 
+	/**
+	 * Only the body of a posted html form contains parameters. Other bodies (like
+	 * the json of the ajax requests) are not read here, the handler of the request
+	 * still needs them.
+	 * 
+	 * @return the url encoded body of a posted html form or <code>null</code> if
+	 *         the request has no such body
+	 */
+	private String readFormBody() {
+		String contentType = getHeader("Content-Type");
+		if (contentType == null) {
+			contentType = getHeader("content-type");
+		}
+		if (contentType == null || !contentType.toLowerCase(Locale.ROOT).startsWith("application/x-www-form-urlencoded")) {
+			return null;
+		}
+		try (InputStream inputStream = getRequest()) {
+			return new String(WebServer.readAllBytes(inputStream), StandardCharsets.UTF_8);
+		} catch (IOException x) {
+			throw new RuntimeException(x);
+		}
+	}
+
 	protected Map<String, Collection<String>> decodeParameters(String input) {
 		if (input == null) {
 			return Collections.emptyMap();
@@ -210,6 +251,12 @@ public abstract class MjHttpExchange {
 			return new ByteArrayInputStream(input);
 		}
 
+		@Override
+		public String getQueryString() {
+			return delegate.getQueryString();
+		}
+
+		@Override
 		public Map<String, ? extends Collection<String>> getParameters() {
 			return delegate.getParameters();
 		}

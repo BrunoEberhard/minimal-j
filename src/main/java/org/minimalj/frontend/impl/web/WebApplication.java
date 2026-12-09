@@ -55,6 +55,15 @@ public abstract class WebApplication extends Application {
 		}
 	}
 
+	/**
+	 * The handler is called before the Minimal-J UI. It may serve some hosts
+	 * completely, including paths like '/' or the ajax requests of the UI. On all
+	 * other requests it must not answer (and must not read the request body), so
+	 * that the Minimal-J UI still gets them. Don't send a 'not found' for unknown
+	 * paths, that is done at the end if no handler answered.
+	 * 
+	 * @return handler for the custom part of the web application
+	 */
 	protected abstract MjHttpHandler createHttpHandler();
 
 	private static List<MjHttpHandler> handlers;
@@ -66,15 +75,18 @@ public abstract class WebApplication extends Application {
 
 			handlers = new ArrayList<>();
 
-			// intial html and ajax calls
-			if (isJsonFrontend && mjHandlerPath != null) {
-				handlers.add(new ApplicationHttpHandler(mjHandlerPath));
+			// for applications with custom http handler. It comes first so that it can
+			// serve some hosts completely, even on the paths of the Minimal-J UI
+			if (Application.getInstance() instanceof WebApplication) {
+				MjHttpHandler applicationHandler = ((WebApplication) Application.getInstance()).createHttpHandler();
+				if (applicationHandler != null) {
+					handlers.add(applicationHandler);
+				}
 			}
 
-			// for applications with custom http handler
-			if (Application.getInstance() instanceof WebApplication) {
-				WebApplication webApplication = (WebApplication) Application.getInstance();
-				handlers.add(webApplication.createHttpHandler());
+			// initial html and ajax calls
+			if (isJsonFrontend && mjHandlerPath != null) {
+				handlers.add(new ApplicationHttpHandler(mjHandlerPath));
 			}
 
 			// serve the application resources (located in web package)

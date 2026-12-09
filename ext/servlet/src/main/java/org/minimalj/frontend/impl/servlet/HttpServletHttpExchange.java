@@ -49,6 +49,11 @@ public class HttpServletHttpExchange extends MjHttpExchange {
 	 * otherwise the body would already be consumed.
 	 */
 	@Override
+	public String getQueryString() {
+		return request.getQueryString();
+	}
+
+	@Override
 	public Map<String, Collection<String>> getParameters() {
 		return decodeParameters(request.getQueryString());
 	}

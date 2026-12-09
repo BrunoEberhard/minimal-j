@@ -4,7 +4,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.Charset;
-import java.util.Collection;
 import java.util.Map;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -16,7 +15,6 @@ import org.minimalj.frontend.impl.json.JsonReader;
 import org.minimalj.frontend.impl.json.JsonSessionManager;
 import org.minimalj.frontend.impl.web.MjHttpExchange;
 import org.minimalj.frontend.impl.web.WebApplication;
-import org.minimalj.frontend.impl.web.WebServer;
 import org.minimalj.util.LocaleContext;
 import org.minimalj.util.LocaleContext.AcceptedLanguageLocaleSupplier;
 import org.minimalj.util.StringUtils;
@@ -81,13 +79,13 @@ public class MinimalTowHandler implements HttpHandler, WebSocketConnectionCallba
 		}
 
 		@Override
-		public Map<String, Collection<String>> getParameters() {
-			if (exchange.getRequestMethod().equalToString("GET")) {
-				return decodeParameters(exchange.getQueryString());
-			} else {
-				String requestBody = WebServer.convertStreamToString(getRequest());
-				return decodeParameters(requestBody);
-			}
+		public String getMethod() {
+			return exchange.getRequestMethod().toString();
+		}
+
+		@Override
+		public String getQueryString() {
+			return exchange.getQueryString();
 		}
 
 		@Override

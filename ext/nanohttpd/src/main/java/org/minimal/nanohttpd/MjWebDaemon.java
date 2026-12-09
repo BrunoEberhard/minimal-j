@@ -3,8 +3,6 @@ package org.minimal.nanohttpd;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Collection;
-import java.util.Map;
 
 import org.minimalj.application.Configuration;
 import org.minimalj.frontend.impl.web.MjHttpExchange;
@@ -84,13 +82,13 @@ public class MjWebDaemon extends NanoWSD {
 		}
 
 		@Override
-		public Map<String, ? extends Collection<String>> getParameters() {
-			if (session.getMethod() == Method.GET) {
-				return session.getParameters();
-			} else {
-				String requestBody = WebServer.convertStreamToString(getRequest());
-				return decodeParameters(requestBody);
-			}
+		public String getMethod() {
+			return session.getMethod().name();
+		}
+
+		@Override
+		public String getQueryString() {
+			return session.getQueryParameterString();
 		}
 		
 		@Override

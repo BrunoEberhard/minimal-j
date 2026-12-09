@@ -13,10 +13,9 @@ public class HelloWorldWebApplication extends WebApplication {
 			
 			@Override
 			public void handle(MjHttpExchange exchange) {
+				// Answer only the own paths. The Minimal-J UI under /mj/ gets the rest
 				if (exchange.getPath().equals("/")) {
 					exchange.sendResponse(200, "This text is part of the web application", "plain/txt");
-				} else {
-					exchange.sendResponse(404, "This url is not available", "plain/txt");
 				}
 			}
 		};
