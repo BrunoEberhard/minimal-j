@@ -193,6 +193,11 @@ public abstract class Wizard<RESULT> extends Action implements Dialog {
 		public boolean isEnabled() {
 			return !invalidFormElement && step.hasNext();
 		}
+		
+		@Override
+		public boolean isEnabledIfValid() {
+			return step.hasNext();
+		}
 	}
 	
 	protected final class PreviousWizardStepAction extends Action {

@@ -128,5 +128,14 @@ public abstract class Action implements Runnable, Rendering {
 			}
 			return form;
 		}
+		
+		/**
+		 * In JsonFrontend "save" and "next" should be enabled even if there are still some validation messages.
+		 * The inputs get red when the user first presses "save" or "next". But if there is no next wizard step
+		 * then the "next" button should never be enabled.
+		 */
+		public boolean isEnabledIfValid() {
+			return true;
+		}
 	}
 }

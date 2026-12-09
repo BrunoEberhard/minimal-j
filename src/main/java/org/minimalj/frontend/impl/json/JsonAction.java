@@ -27,7 +27,7 @@ public class JsonAction extends JsonComponent {
 	
 	private void updateEnabled(Action action) {
 		if (action instanceof ValidationAwareAction) {
-			put("enabled", true);
+			put("enabled", ((ValidationAwareAction)action).isEnabledIfValid());
 			ValidationAwareAction validationAwareAction = (ValidationAwareAction) action;
 			JsonFormContent formContent = (JsonFormContent) validationAwareAction.getForm().getContent();
 			put("formId", formContent.getId());
