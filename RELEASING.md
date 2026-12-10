@@ -81,6 +81,40 @@ Run from the master branch:
 4. Open https://central.sonatype.com/publishing, find the new deployment and click 'Publish'. The
    sonatype-release profile does not auto-publish, this last step has to be done manually.
 
+## Unofficial release (GitHub Packages only)
+
+For intermediate or internal releases that should not go to Maven Central. The CI
+(.github/workflows/java-build.yaml) runs `./mvnw deploy -P github-workflow` on every push to master,
+so pushing a release version to master already publishes it (minimal-j and ext/uitest) to
+https://maven.pkg.github.com/BrunoEberhard/minimal-j. No GPG key and no Sonatype token are needed.
+
+Same preconditions as above (develop merged into master, merge commit not yet pushed, clean working copy).
+Then do steps 1 and 2 without the sonatype-release profile, and skip steps 3 and 4:
+
+```
+./mvnw release:prepare -DupdateWorkingCopyVersions=false -DpushChanges=false -DreleaseVersion=2.41.0 -Dtag=minimalj-2.41.0
+git log --oneline -2     # HEAD must be the 'rollback changes ...' commit
+git reset --hard HEAD~1
+git push origin master minimalj-2.41.0
+rm release.properties    # only release:perform would need it
+```
+
+Check that the CI run on master succeeded, then continue with 'After the release' below.
+
+Notes:
+- Release versions on GitHub Packages cannot be overwritten. Any later push to master with the same
+  version fails the deploy step (HTTP 409). Every push to master needs a new version.
+- Consumers need a `<server>` entry with id 'github' in their `~/.m2/settings.xml`, holding a GitHub
+  personal access token with `read:packages`, even though the package is public.
+- The same version can still be published to Maven Central later, from the tag:
+
+  ```
+  git checkout minimalj-2.41.0
+  ./mvnw deploy -Psonatype-release
+  ```
+
+  Then publish it on https://central.sonatype.com/publishing as in step 4.
+
 ## After the release
 
 Merge master back into develop to pick up whatever code changes were merged into
