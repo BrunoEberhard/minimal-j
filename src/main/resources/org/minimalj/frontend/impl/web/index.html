@@ -143,6 +143,7 @@ $ICON
 		if ("horizontalDetailLayout" in dataObject) {
 			var horizontalDetailLayout = dataObject.horizontalDetailLayout;
 			pageContainer.style.flexDirection = horizontalDetailLayout ? "row" : "column";
+			pageContainer.classList.toggle("horizontal", horizontalDetailLayout);
 			updatePageButtons();
 		}
 		if (dataObject.dialog) {
@@ -347,7 +348,11 @@ $ICON
 	
 	function showPage(page) {
 		// only on large devices more than one page is displayed at a time
+		var resizedFlex;
 		while (pageContainerElement.lastChild && pageContainerElement.lastChild.id != page.masterPageId) {
+			if (pageContainerElement.lastChild.id == page.pageId && pageContainerElement.lastChild.resized) {
+				resizedFlex = pageContainerElement.lastChild.style.flex;
+			}
 			pageContainerElement.removeChild(pageContainerElement.lastChild);
 		}
 	
@@ -442,6 +447,44 @@ $ICON
 		}
 		pageElement.style.flexGrow = page.heightGrow;
 		pageElement.style.flexShrink = page.heightShrink;
+		if (resizedFlex) {
+			pageElement.style.flex = resizedFlex;
+			pageElement.resized = true;
+		}
+	}
+
+	// the gap between a page and the next one can be moved by the user
+	function pageResizeStart(event) {
+		if (event.target != pageContainerElement) return;
+		var horizontal = pageContainerElement.style.flexDirection == "row";
+		var position = e => horizontal ? e.clientX : e.clientY;
+		var next = Array.from(pageContainerElement.children).find(p => (horizontal ? p.getBoundingClientRect().left : p.getBoundingClientRect().top) >= position(event));
+		var page = next?.previousElementSibling;
+		// not in a gap (but for example on the scrollbar)
+		if (!page || position(event) < (horizontal ? page.getBoundingClientRect().right : page.getBoundingClientRect().bottom)) return;
+		event.preventDefault();
+		var pages = Array.from(pageContainerElement.children);
+		var sizes = pages.map(p => horizontal ? p.offsetWidth : p.offsetHeight);
+		// all pages get the same basis and a grow proportional to their size (average 1, like pages not resized).
+		// Like this the proportions stay the same when the window is resized
+		var basis = 30;
+		var space = sizes.reduce((sum, size) => sum + size - basis, 0);
+		var factor = pages.length / Math.max(1, space);
+		pages.forEach((p, i) => {
+			p.style.flex = (Math.max(0, sizes[i] - basis) * factor) + " 1 " + basis + "px";
+			p.resized = true;
+		});
+		var start = position(event), pageGrow = Number(page.style.flexGrow), nextGrow = Number(next.style.flexGrow);
+		var container = pageContainerElement;
+		container.setPointerCapture(event.pointerId);
+		container.onpointermove = (e) => {
+			var delta = Math.max(-pageGrow, Math.min(nextGrow, (position(e) - start) * factor));
+			page.style.flexGrow = pageGrow + delta;
+			next.style.flexGrow = nextGrow - delta;
+		};
+		container.onpointerup = container.onpointercancel = () => {
+			container.onpointermove = container.onpointerup = container.onpointercancel = null;
+		};
 	}
 	
 	function hidePage(page) {
@@ -532,9 +575,10 @@ $ICON
 		while ((element = element.parentNode) && !element.classList.contains("page"));
 		var pageElement = element;
 		if (pageElement.style.flexGrow == "0") {
-			pageElement.style.flexGrow = "1";
+			pageElement.style.flexGrow = pageElement.toggledGrow || "1";
 			element.scrollIntoView();
 		} else {
+			pageElement.toggledGrow = pageElement.style.flexGrow;
 			pageElement.style.flexGrow = "0";
 		}
 	}
@@ -2113,7 +2157,7 @@ $ICON
 			</div>
 		</div>
 		<noscript style="display: block; margin: 2em;">$NOSCRIPT</noscript>
-		<div id="pageContainer" onContextmenu="showContextMenu(event);">
+		<div id="pageContainer" onContextmenu="showContextMenu(event);" onpointerdown="pageResizeStart(event);">
 		</div>	
 	</div>
 	<div id="applicationVersion" class="hidden-print">$APPLICATION-VERSION</div>

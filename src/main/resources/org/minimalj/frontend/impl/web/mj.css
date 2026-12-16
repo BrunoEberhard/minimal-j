@@ -1,5 +1,6 @@
 :root {
 	--bodyGapWidth: 1px;
+	--pageGapWidth: 5px;
 	--borderColor: rgb(160,160,160);
 	
 	--headerHeight: 1.7rem;
@@ -181,6 +182,14 @@ ul, #navigation ul ul, .contextMenu ul ul, .actionSideBar ul ul {
 	display: flex;
 	flex-direction: column;
 	width: 100%;
+	/* the gap between pages can be moved */
+	gap: var(--pageGapWidth);
+	cursor: row-resize;
+	touch-action: none;
+}
+
+#pageContainer.horizontal {
+	cursor: col-resize;
 }
 
 .page {
@@ -193,6 +202,8 @@ ul, #navigation ul ul, .contextMenu ul ul, .actionSideBar ul ul {
 	display: grid;
 	grid-template-rows: var(--secondHeaderHeight) auto;
 	gap: var(--bodyGapWidth);
+	cursor: auto;
+	touch-action: auto;
 }
 
 .pageHeader {
