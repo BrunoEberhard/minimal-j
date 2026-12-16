@@ -288,6 +288,28 @@ table.table tr th:last-child {
 	padding-right: 0em;
 }
 
+table.table th.col {
+	box-sizing: border-box;
+}
+
+table.table tr.headers th {
+	position: relative;
+}
+
+table.table tr.headers th.dropTarget {
+	background: var(--pageHeaderBackground);
+}
+
+.columnResizeHandle {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	width: 5px;
+	cursor: col-resize;
+	touch-action: none;
+}
+
 .pageContent > table.table > thead, .pageContent > .contentCustomFilter > table.table > thead  {
 	position: sticky;
 	top: -0.5ex;

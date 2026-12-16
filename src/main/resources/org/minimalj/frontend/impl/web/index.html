@@ -1052,12 +1052,102 @@ $ICON
 	}
 
 	function fillTableHead(thead, id, tableModel) {
+		var table = thead.parentElement;
+		table.tableModel = tableModel;
+		// column order and widths changed by the user are kept as long as the columns stay the same
+		if (!table.columnOrder || table.columnOrder.length != tableModel.headers.length) {
+			table.columnOrder = tableModel.headers.map((header, i) => i);
+			table.columnWidths = [];
+		}
 		thead.appendChild(createTableColumns(tableModel));
-		thead.appendChild(createTableColumnStyles(id, tableModel));
+		thead.appendChild(createTableColumnStyles(id, tableModel, table.columnOrder));
 		thead.appendChild(createTableHeaders(id, tableModel));
 		thead.appendChild(createTableFilters(id, tableModel));
+		orderTableColumns(thead.rows, null, table.columnOrder);
+		applyColumnWidths(table);
 	}
-	
+
+	// rows: cells in oldOrder (null if in original order), afterwards in newOrder
+	function orderTableColumns(rows, oldOrder, newOrder) {
+		for (var row of rows) {
+			var cells = [];
+			Array.from(row.cells).forEach((cell, p) => cells[oldOrder ? oldOrder[p] : p] = cell);
+			row.replaceChildren(...newOrder.map(i => cells[i]).filter(cell => cell));
+		}
+	}
+
+	function applyColumnWidths(table) {
+		if (table.columnWidths.length == 0) return;
+		var sum = 0;
+		Array.from(table.tHead.rows[0].cells).forEach((th, p) => {
+			var width = table.columnWidths[table.columnOrder[p]];
+			th.style.width = width + "px";
+			th.style.maxWidth = "none";
+			sum += width;
+		});
+		table.style.width = sum + "px";
+	}
+
+	function columnResizeStart(event) {
+		event.preventDefault();
+		var handle = event.target;
+		var th = handle.parentElement;
+		var table = th.closest("table");
+		var cols = Array.from(table.tHead.rows[0].cells);
+		// freeze all current widths, otherwise the other columns would change too
+		cols.forEach((col, p) => table.columnWidths[table.columnOrder[p]] = col.offsetWidth);
+		var index = table.columnOrder[th.cellIndex];
+		var startX = event.clientX, startWidths = table.columnWidths.slice();
+		// the last column resizes all columns that can grow (columns with a max width bigger than their width)
+		var model = table.tableModel;
+		var growable = th.nextElementSibling ? [] : table.columnOrder.filter(i => !(model.maxWidths[i] <= model.widths[i]));
+		var growableSum = growable.reduce((sum, i) => sum + startWidths[i], 0);
+		th.draggable = false;
+		handle.setPointerCapture(event.pointerId);
+		handle.onpointermove = (e) => {
+			var delta = e.clientX - startX;
+			if (growable.length > 0) {
+				var factor = Math.max(0, growableSum + delta) / growableSum;
+				growable.forEach(i => table.columnWidths[i] = Math.max(20, startWidths[i] * factor));
+			} else {
+				table.columnWidths[index] = Math.max(20, startWidths[index] + delta);
+			}
+			applyColumnWidths(table);
+		};
+		handle.onpointerup = handle.onpointercancel = () => {
+			handle.onpointermove = handle.onpointerup = handle.onpointercancel = null;
+			th.draggable = true;
+		};
+	}
+
+	var draggedColumn;
+
+	function columnDragStart(event) {
+		draggedColumn = event.target;
+		event.dataTransfer.effectAllowed = "move";
+		event.dataTransfer.setData("text/plain", draggedColumn.textContent);
+	}
+
+	function columnDragOver(event) {
+		var th = event.currentTarget;
+		if (draggedColumn && draggedColumn != th && draggedColumn.parentElement == th.parentElement) {
+			event.preventDefault();
+			th.classList.add("dropTarget");
+		}
+	}
+
+	function columnDrop(event) {
+		event.preventDefault();
+		var th = event.currentTarget;
+		th.classList.remove("dropTarget");
+		var table = th.closest("table");
+		var oldOrder = table.columnOrder.slice();
+		table.columnOrder.splice(th.cellIndex, 0, table.columnOrder.splice(draggedColumn.cellIndex, 1)[0]);
+		orderTableColumns(table.tHead.rows, oldOrder, table.columnOrder);
+		orderTableColumns(table.tBodies[0].rows, oldOrder, table.columnOrder);
+		table.tHead.querySelector("style").replaceWith(createTableColumnStyles(table.id, table.tableModel, table.columnOrder));
+	}
+
 	function createTableColumns(tableModel) {
 		var element = document.createElement("tr");
 		for (var i = 0; i < tableModel.headers.length; i++) {
@@ -1070,7 +1160,7 @@ $ICON
 		return element;
 	}
 	
-	function createTableColumnStyles(elementId, tableModel) {
+	function createTableColumnStyles(elementId, tableModel, columnOrder) {
 		var tableStyle = document.createElement("style");
 		tableStyle.type = "text/css";
 		var style = "";
@@ -1083,8 +1173,9 @@ $ICON
 					columnStyle = columnStyle + "padding-right: 1em;"
 					headerStyle = "text-align: center";
 				}
-				style = style + "#" + elementIdEscaped + " td:nth-child(" + (i+1) + ") {" + columnStyle + "}\n";
-				style = style + "#" + elementIdEscaped + " th:nth-child(" + (i+1) + ") {" + headerStyle + "}\n";
+				var position = columnOrder.indexOf(i) + 1;
+				style = style + "#" + elementIdEscaped + " td:nth-child(" + position + ") {" + columnStyle + "}\n";
+				style = style + "#" + elementIdEscaped + " th:nth-child(" + position + ") {" + headerStyle + "}\n";
 			}
 		}
 		tableStyle.appendChild(document.createTextNode(style));
@@ -1098,6 +1189,17 @@ $ICON
 			var th = document.createElement("th");
 			th.appendChild(document.createTextNode(tableModel.headers[i]));
 			th.setAttribute("onclick", "tableSortAction(\"" + tableId + "\", " + i + " );");
+			th.setAttribute("draggable", "true");
+			th.setAttribute("ondragstart", "columnDragStart(event);");
+			th.setAttribute("ondragover", "columnDragOver(event);");
+			th.setAttribute("ondragleave", "this.classList.remove('dropTarget');");
+			th.setAttribute("ondrop", "columnDrop(event);");
+			th.setAttribute("ondragend", "draggedColumn = null;");
+			var resizeHandle = document.createElement("span");
+			resizeHandle.className = "columnResizeHandle";
+			resizeHandle.setAttribute("onpointerdown", "columnResizeStart(event);");
+			resizeHandle.setAttribute("onclick", "event.stopPropagation();");
+			th.appendChild(resizeHandle);
 			element.appendChild(th);
 		}
 		return element;
@@ -1129,6 +1231,7 @@ $ICON
 			var rowElement = createTableRow(tableId, i, rows[i]);
 			tbodyElement.appendChild(rowElement);
 		}
+		orderTableColumns(tbodyElement.rows, null, tbodyElement.parentElement.columnOrder);
 	}
 	
 	function createTableRow(tableId, rowIndex, row) {
