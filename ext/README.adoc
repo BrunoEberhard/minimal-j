@@ -66,9 +66,3 @@ Themes for the html frontend (css). Light, office, metal and industrial also hav
 * light: bright and calm, areas separated by fine lines
 * office: white cards on a gray surface after Microsoft Fluent 2
 * soft: inspired by https://krockds.com/
-
-= Abandoned projects
-
-== Vaadin 8 / Vaadin 8 Servlet / Vaadin 8 Springboot
-
-Support for Vaadin 8 ends in 2022 (except paid LTS). Vaadin has moved away from gwt to web components.
