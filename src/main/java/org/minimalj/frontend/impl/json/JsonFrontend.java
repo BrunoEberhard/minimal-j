@@ -265,6 +265,7 @@ public class JsonFrontend extends Frontend {
 		result = result.replace("$WS", "ws");
 		result = result.replace("$MINIMALJ-VERSION", MINIMALJ_VERSION);
 		result = result.replace("$APPLICATION-VERSION", APPLICATION_VERSION);
+		result = result.replace("$APPLICATION-ICON", getIconImage());
 		result = result.replace("$TITLE", Application.getInstance().getName());
 		result = result.replace("$LANG", LocaleContext.getCurrent().getLanguage());
 		result = result.replace("$META", getMeta());
@@ -295,6 +296,14 @@ public class JsonFrontend extends Frontend {
 	private static String getIconLink() {
 		if (Resources.getApplicationIcon() != null) {
 			return "<link rel=\"icon\" href=\"application.png\" type=\"image/png\">";
+		} else {
+			return "";
+		}
+	}
+
+	private static String getIconImage() {
+		if (Resources.getApplicationIcon() != null) {
+			return "<img id=\"applicationIcon\" src=\"application.png\" alt=\"$TITLE\">";
 		} else {
 			return "";
 		}

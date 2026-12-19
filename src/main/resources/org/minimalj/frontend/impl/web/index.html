@@ -1382,9 +1382,11 @@ $ICON
 		var isClosed = navigationElement.style.display === "none";
 		if (isClosed && (openOrClose == undefined || openOrClose === "open")) {
 			navigationElement.style.display = "flex";
+			document.body.classList.remove("navigationClosed");
 			closeActionMenu();
 		} else if (!isClosed && (openOrClose == undefined || openOrClose == "close")) {
 			navigationElement.style.display = "none";
+			document.body.classList.add("navigationClosed");
 		}
 	}
 	
@@ -1677,6 +1679,10 @@ $ICON
 		}
 	}
 
+	function showDefaultPage() {
+		send({"defaultPage": true}, true);
+	}
+	
 	function logout() {
 		send({"logout": "logout"}, true);
 	}
@@ -2086,27 +2092,29 @@ $ICON
 </script>
 <meta name="viewport" content="width=device-width" />
 </head>
-<body onload="init();" id="body" class="no-contrast">
+<body onload="init();" id="body" class="no-contrast navigationClosed">
+	<!-- the four parts of the body, see mj.css -->
+	<div id="headerNavigation" class="hidden-print">
+		<a id="applicationLink" href="." onclick="showDefaultPage(); return false;">$APPLICATION-ICON</a>
+		<svg id="navigationToggle" class="button headerButton" onclick="toggleNavigation()">
+              <g style="stroke-width:0px"> 		
+  				<title>Show or hide navigation</title>
+				<rect x="0" y="5%" width="100%" height="0.25em"/>
+				<rect x="0" y="40%" width="100%" height="0.25em"/>
+				<rect x="0" y="75%" width="100%" height="0.25em"/>
+			</g>
+		</svg>
+	</div>
 	<div id="header" class="hidden-print">
-		<div id="headerStart">
-			<svg id="navigationToggle" class="button headerButton" onclick="toggleNavigation()">
-	              <g style="stroke-width:0px"> 		
-	  				<title>Show or hide navigation</title>
-					<rect x="0" y="5%" width="100%" height="0.25em"/>
-					<rect x="0" y="40%" width="100%" height="0.25em"/>
-					<rect x="0" y="75%" width="100%" height="0.25em"/>
-				</g>
-			</svg>
+		<div id="headerBody">
+			<span id="pageTitle" style="padding-left: 1em; padding-bottom: 0.5em;"></span>
+		</div>
+		<div id="headerEnd">
 			<svg id="wait" class="button headerButton" style="width: 0em;">
 				<g style="stroke-width:3px;stroke-linecap:square"> 	
 					<line x1="6%" y1="93%" x2="93%" y2="93%" />
 				</g>
 			</svg>
-		</div>
-		<div id="headerBody">
-			<span id="pageTitle" style="padding-left: 1em; padding-bottom: 0.5em;"></span>
-		</div>
-		<div id="headerEnd">
 			<input type="search" id="search" onkeydown="if (event.keyCode == 13) search();" />
 			<svg id="searchButton" class="button headerButton hide" onclick="searchButtonAction();">
 				<g style="stroke-width:16%;stroke-linecap:square"> 		
@@ -2151,15 +2159,13 @@ $ICON
 			</svg>		
 		</div>			
 	</div>
-	<div id="container">
-		<div id="navigationContainer" style="display: none;" class="hidden-print">
-			<div id="navigation">
-			</div>
+	<div id="navigationContainer" style="display: none;" class="hidden-print">
+		<div id="navigation">
 		</div>
-		<noscript style="display: block; margin: 2em;">$NOSCRIPT</noscript>
-		<div id="pageContainer" onContextmenu="showContextMenu(event);" onpointerdown="pageResizeStart(event);">
-		</div>	
 	</div>
+	<div id="pageContainer" onContextmenu="showContextMenu(event);" onpointerdown="pageResizeStart(event);">
+	</div>
+	<noscript>$NOSCRIPT</noscript>
 	<div id="applicationVersion" class="hidden-print">$APPLICATION-VERSION</div>
 
 	<template id="tablePageHeaderButtons">

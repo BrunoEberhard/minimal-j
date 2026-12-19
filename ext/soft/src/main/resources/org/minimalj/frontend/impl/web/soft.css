@@ -18,9 +18,18 @@ body {
 	color: rgb(21, 21, 21);
 }
 
-#header {
+/* one surface below both parts of the header */
+body::before {
+	content: "";
+	grid-area: 1 / 1 / 2 / -1;
+	background: var(--headerBackground);
 	z-index: 1;
-  box-shadow: rgba(0, 0, 0, 0.26) 0px 2px 5px;
+	box-shadow: rgba(0, 0, 0, 0.26) 0px 2px 5px;
+}
+
+#headerNavigation, #header {
+	background: none;
+	z-index: 1;
 }
 
 #navigationContainer {

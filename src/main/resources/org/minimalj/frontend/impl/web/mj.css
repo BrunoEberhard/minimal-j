@@ -35,32 +35,59 @@ body {
 	margin: 0px;
 	height: 100%;
 	overflow: hidden;
+	/* four parts: headerNavigation | header
+	               navigationContainer | pageContainer */
 	display: grid;
 	grid-template-rows: var(--headerHeight) minmax(200px, 1fr);
+	grid-template-columns: auto minmax(0, 1fr);
 	gap: var(--bodyGapWidth);
 	background: var(--borderColor);
+}
+
+/* only headerNavigation remains in the first column, the pages use the full width */
+body.navigationClosed {
+	column-gap: 0px;
 }
 
 ::selection {
 	background: rgba(0,0,0,.05);
 }
 
+#headerNavigation {
+	grid-area: 1 / 1;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	box-sizing: border-box;
+	background-color: var(--headerBackground);
+	padding-right: calc(var(--headerButtonSize) / 3);
+}
+
+#applicationLink {
+	display: flex;
+	flex-shrink: 0;
+	margin-left: 0.5rem;
+}
+
+#applicationIcon {
+	width: calc(var(--headerHeight) * 0.7);
+	height: calc(var(--headerHeight) * 0.7);
+	object-fit: contain;
+}
+
 #header {
+	grid-area: 1 / 2;
+	min-width: 0;
 	display: grid;
-	grid-template-columns: var(--navigationWidth) auto min-content;
+	/* if space is short first the title and then the search field shrinks, the buttons keep their size */
+	grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
 	box-sizing: border-box;
 	text-align: left;
 	background-color: var(--headerBackground);
-	padding-left: 0ex;
-}
-
-#headerStart {
-	display: flex;
-	flex-wrap: nowrap;
-	align-items: center;
 }
 
 .headerButton {
+	flex-shrink: 0;
 	padding: calc(var(--headerButtonSize) / 5);
 	margin-left: calc(var(--headerButtonSize) / 1.5);
 	width: var(--headerButtonSize);
@@ -73,7 +100,15 @@ body {
 	text-overflow: ellipsis;
 }
 
+/* the width is set while waiting for the server */
+#wait {
+	margin-left: 0px;
+	padding-left: 0px;
+	padding-right: 0px;
+}
+
 #headerEnd {
+	min-width: 0;
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
@@ -83,6 +118,7 @@ body {
 /* opened by searchButton */
 #search {
 	display: none;
+	min-width: 0;
 	border: solid 1px #888;
 	height: 1.55em;
 }
@@ -93,12 +129,8 @@ body {
 
 /* content */
 
-#container {
-	display: flex;
-	gap: var(--bodyGapWidth);
-}
-
 #navigationContainer {
+	grid-area: 2 / 1;
 	width: var(--navigationWidth);
 	height: 100%;
 	display: flex;
@@ -174,6 +206,8 @@ ul, #navigation ul ul, .contextMenu ul ul, .actionSideBar ul ul {
 /* pages */
 
 #pageContainer {
+	grid-area: 2 / 2;
+	min-width: 0;
 	margin: 0px;
 	overflow: auto;
 	display: flex;
@@ -183,6 +217,15 @@ ul, #navigation ul ul, .contextMenu ul ul, .actionSideBar ul ul {
 	gap: var(--pageGapWidth);
 	cursor: row-resize;
 	touch-action: none;
+}
+
+.navigationClosed #pageContainer {
+	grid-column: 1 / -1;
+}
+
+noscript {
+	grid-area: 2 / 1 / 3 / -1;
+	margin: 2em;
 }
 
 #pageContainer.horizontal {
@@ -888,10 +931,7 @@ label.invisible {
 }
 
 @media screen and (max-width: 991px) {
-	/* if space is short first the title and then the search field shrinks, the buttons keep their size */
-	#header { grid-template-columns: min-content minmax(0, 1fr) minmax(0, max-content); }
-	#headerEnd, #search { min-width: 0; }
-	.headerButton { flex-shrink: 0; }
+	#navigationContainer { width: min(var(--navigationWidth), 40vw); }
 	#navigation { max-height: 100%}
 	#pageContainer { height: 100%}
 	/* not working with ie: #pageContainer .page:not(:last-child) { display: none; } */	.page { display: none; }
@@ -908,7 +948,7 @@ label.invisible {
     display: none !important;
   }
  
-  html, body, #container, .pageContentAndActions {
+  html, body, .pageContentAndActions {
 	position: unset;
 	height: unset;
 	overflow-y: unset;
@@ -917,11 +957,11 @@ label.invisible {
   }
   
   body {
-	grid-template-rows: minmax(200px, 1fr);
+	display: block;
   }
   
   #pageContainer {
-  	display: unset;
+  	display: block;
   }
   
   table.table thead tr:nth-last-child(3), .columnFilters, .customFilter {

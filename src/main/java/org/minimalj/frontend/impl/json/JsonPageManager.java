@@ -320,6 +320,12 @@ public class JsonPageManager implements PageManager {
 			}
 		}
 		
+		if (input.containsObject("defaultPage")) {
+			if (Subject.getCurrent() != null || Application.getInstance().getAuthenticatonMode() != AuthenticationMode.REQUIRED) {
+				show(Application.getInstance().createDefaultPage());
+			}
+		}
+		
 		if (input.containsObject("logout")) {
 			componentById.clear();
 			pageStore.clear();
