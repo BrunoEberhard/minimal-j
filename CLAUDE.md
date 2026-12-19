@@ -8,6 +8,9 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 # Build
 mvn clean install
 
+# Build together with all ext projects and themes
+./mvnw -f ext/mj-parent/pom.xml clean install
+
 # Run all tests
 mvn test
 
@@ -22,6 +25,11 @@ mvn clean install -Dmaven.compiler.proc=none
 ```
 
 Note: annotation processing is disabled by default (`-proc:none`). The new `GeneratePropertyConstants` annotation processor and `PropertyConstantsProcessor` are currently untracked — they may need to be wired in explicitly.
+
+Minimal-J, all `ext/*` projects and `ext/themes/*` have the parent `ext/mj-parent/pom.xml` and always the same version; the
+modules have no own `<version>`. Change it with
+`./mvnw -f ext/mj-parent/pom.xml versions:set -DnewVersion=<version> -DgenerateBackupPoms=false`. Only `minimalj` goes to
+Maven Central (with a flattened pom without parent), all modules go to GitHub Packages. See RELEASING.md.
 
 ## Architecture
 

@@ -3,46 +3,27 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<!-- Versioning: ../../guidelines.md (section "Branch Version Policy"), release process: ../../RELEASING.md -->
-	<groupId>org.minimalj</groupId>
+	<parent>
+		<groupId>org.minimalj</groupId>
+		<artifactId>mj-parent</artifactId>
+		<version>2.42.0</version>
+		<relativePath>../mj-parent/pom.xml</relativePath>
+	</parent>
 	<artifactId>uitest</artifactId>
-	<version>0.3.2-SNAPSHOT</version>
 	<name>Minimal-J UI-Test</name>
 	<description>Tests and helper for tests</description>
 
-	<distributionManagement>
-		<snapshotRepository>
-			<id>github</id>
-			<name>GitHub Packages</name>
-			<url>https://maven.pkg.github.com/BrunoEberhard/minimal-j</url>
-		</snapshotRepository>
-	</distributionManagement>
+	<properties>
+		<maven.compiler.release>17</maven.compiler.release>
+	</properties>
 
-	<profiles>
-		<profile>
-			<id>github-workflow</id>
-			<activation>
-				<property>
-					<name>github-workflow</name>
-				</property>
-			</activation>
-
-			<distributionManagement>
-				<repository>
-					<id>github</id>
-					<name>GitHub Packages</name>
-					<url>https://maven.pkg.github.com/BrunoEberhard/minimal-j</url>
-				</repository>
-			</distributionManagement>
-		</profile>
-	</profiles>
-		
 	<build>
 		<plugins>
 			<plugin>
-				<artifactId>maven-compiler-plugin</artifactId>
-				<version>3.8.1</version>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
 				<configuration>
-					<release>17</release>
+					<skipTests>${uitest.skip}</skipTests>
 				</configuration>
 			</plugin>
 		</plugins>
@@ -58,7 +39,6 @@
 		<dependency>
 			<groupId>org.minimalj</groupId>
 			<artifactId>minimalj</artifactId>
-			<version>2.42.0-SNAPSHOT</version>
 		</dependency>
 
 		<dependency>
@@ -100,5 +80,4 @@
 		</dependency>
 
 	</dependencies>
-
 </project>

@@ -3,43 +3,21 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<!-- Versioning: ../../../guidelines.md (section "Branch Version Policy"), release process: ../../../RELEASING.md -->
+	<parent>
+		<groupId>org.minimalj</groupId>
+		<artifactId>mj-parent</artifactId>
+		<version>2.42.0</version>
+		<relativePath>../../mj-parent/pom.xml</relativePath>
+	</parent>
 	<groupId>org.minimalj.theme</groupId>
 	<artifactId>glas</artifactId>
-	<version>0.1.0.0-SNAPSHOT</version>
 	<name>Glas Theme</name>
 	<description>Bright, translucent surfaces on a soft color gradient</description>
-
-	<build>
-		<plugins>
-			<plugin>
-				<artifactId>maven-compiler-plugin</artifactId>
-				<configuration>
-					<source>1.8</source>
-					<target>1.8</target>
-				</configuration>
-			</plugin>
-		</plugins>
-
-		<resources>
-			<resource>
-				<directory>src/main/resources</directory>
-			</resource>
-		</resources>
-	</build>
 
 	<dependencies>
 		<dependency>
 			<groupId>org.minimalj</groupId>
 			<artifactId>minimalj</artifactId>
-			<version>[2.42.0-SNAPSHOT,)</version>
 		</dependency>
 	</dependencies>
-
-	<distributionManagement>
-		<repository>
-			<id>openech-repository</id>
-			<url>ftp://ftp.openech.ch/public_html/repository</url>
-		</repository>
-	</distributionManagement>
-
 </project>

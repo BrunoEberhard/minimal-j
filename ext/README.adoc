@@ -5,7 +5,19 @@ code is not as clean as the core of Minimal-J. I simply don't have the resources
 in a perfect state. Still these projects may be useful or provide a hint of what is possible with
 Minimal-J.
 
-The ext projets are not released to a maven repository and don't have a release management yet.
+All ext projects and themes have the same version as Minimal-J. The version is defined in `mj-parent`, the parent
+of all projects. `mj-parent` also builds everything together:
+
+----
+./mvnw -f ext/mj-parent/pom.xml clean install
+----
+
+Only Minimal-J itself is released to Maven Central. The ext projects and themes are published on GitHub Packages:
+https://maven.pkg.github.com/BrunoEberhard/minimal-j
+
+The tests of `uitest` open a browser, they only run with `-Puitest`.
+
+`javafx` and `lanterna` are not adapted to the current Minimal-J, they still depend on version 1.29.0.0.
 
 == memory
 

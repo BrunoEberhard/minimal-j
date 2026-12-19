@@ -80,10 +80,10 @@ public class EntityJsonReader {
 		return convert(entity, values);
 	}
 
-	private static Map convert(List<Object> genericClasses, Map input) {
+	private static Map convertMap(List<Object> genericClasses, Map input) {
 		if (genericClasses.get(1) instanceof List innerGenericClasses) {
 			return ((Map<String, Map>) input).entrySet().stream() //
-					.collect(Collectors.toMap(e -> (String) e.getKey(), e -> convert(innerGenericClasses, e.getValue())));
+					.collect(Collectors.toMap(e -> (String) e.getKey(), e -> convertMap(innerGenericClasses, e.getValue())));
 		} else if (genericClasses.get(1) instanceof Class clazz) {
 			return ((Map<String, Map<String, Map>>) input).entrySet().stream() //
 					.collect(Collectors.toMap(e -> (String) e.getKey(), e -> convert(clazz, e.getValue())));
@@ -162,7 +162,7 @@ public class EntityJsonReader {
 					List<Object> genericClasses = GenericUtils.getGenericClasses(fieldProperty.getDeclaringClass(), fieldProperty.getField());
 					if (genericClasses != null) {
 						// with this Map<String, Map<String, CLAZZ>> works
-						value = convert(genericClasses, map);
+						value = convertMap(genericClasses, map);
 					} else {
 						Class c2 = propertyClazz;
 						value = convert(c2, map);

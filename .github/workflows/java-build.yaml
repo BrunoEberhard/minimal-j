@@ -29,12 +29,8 @@ jobs:
     - name: Make Maven Wrapper Executable
       run: chmod +x mvnw
 
-    - name: Build minimal-j
-      run: ./mvnw deploy -P github-workflow
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-    - name: Build uitest
-      run: ./mvnw deploy -DUiTestDriver=headless -DskipTests -f ./ext/uitest/pom.xml -P github-workflow
+    # minimalj, all ext projects and themes. The tests in ext/uitest need a browser, they only run with -Puitest
+    - name: Build and deploy to GitHub Packages
+      run: ./mvnw deploy -B -P github-workflow -f ext/mj-parent/pom.xml
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

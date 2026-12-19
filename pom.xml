@@ -1,58 +1,38 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<!-- Versioning: guidelines.md (section "Branch Version Policy"), release process: RELEASING.md -->
-	<groupId>org.minimalj</groupId>
+	<parent>
+		<groupId>org.minimalj</groupId>
+		<artifactId>mj-parent</artifactId>
+		<version>2.42.0</version>
+		<relativePath>ext/mj-parent/pom.xml</relativePath>
+	</parent>
 	<artifactId>minimalj</artifactId>
-	<version>2.42.0</version>
 	<name>Minimal-J</name>
 	<description>A java framework aiming for a minimal programming style.
 		Includes GUI and persistence layer.</description>
-	<url>http://minimalj.org/</url>
-
-	<developers>
-		<developer>
-			<name>Bruno Eberhard</name>
-			<email>bruno.eberhard@pop.ch</email>
-		</developer>
-	</developers>
-
-	<licenses>
-		<license>
-			<name>Apache License, Version 2.0</name>
-			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
-		</license>
-	</licenses>
-
-	<scm>
-		<url>https://github.com/BrunoEberhard/minimal-j</url>
-		<connection>scm:git:git://github.com/BrunoEberhard/minimal-j.git</connection>
-		<developerConnection>scm:git:git@github.com:BrunoEberhard/minimal-j.git</developerConnection>
-	  <tag>minimalj-2.42.0</tag>
-  </scm>
 
 	<build>
 		<plugins>
 			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-compiler-plugin</artifactId>
-				<version>3.10.1</version>
+				<!-- Only minimalj is released to Maven Central, not its parent. So the published pom must not have a parent,
+				everything inherited is written to target/.flattened-pom.xml -->
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>flatten-maven-plugin</artifactId>
+				<version>1.7.3</version>
 				<configuration>
-					<source>1.8</source>
-					<target>1.8</target>
+					<flattenMode>ossrh</flattenMode>
+					<outputDirectory>${project.build.directory}</outputDirectory>
 				</configuration>
-			</plugin>
-
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-jar-plugin</artifactId>
-				<version>3.2.2</version>
-				<configuration>
-					<archive>
-						<manifest>
-							<addDefaultImplementationEntries>true</addDefaultImplementationEntries>
-						</manifest>
-					</archive>
-				</configuration>
+				<executions>
+					<execution>
+						<id>flatten</id>
+						<phase>process-resources</phase>
+						<goals>
+							<goal>flatten</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 
 			<plugin>
@@ -182,22 +162,6 @@
 			</distributionManagement>
 		</profile>
 		<profile>
-			<id>github-workflow</id>
-			<activation>
-				<property>
-					<name>github-workflow</name>
-				</property>
-			</activation>
-
-			<distributionManagement>
-				<repository>
-					<id>github</id>
-					<name>GitHub Packages</name>
-					<url>https://maven.pkg.github.com/BrunoEberhard/minimal-j</url>
-				</repository>
-			</distributionManagement>
-		</profile>
-		<profile>
 			<id>cheerpj</id>
 			<activation>
 				<property>
@@ -271,12 +235,10 @@
 		<dependency>
 			<groupId>junit</groupId>
 			<artifactId>junit</artifactId>
-			<version>4.13.2</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
 	<properties>
-		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
 		<maven.javadoc.failOnError>false</maven.javadoc.failOnError>
 	</properties>
 </project>

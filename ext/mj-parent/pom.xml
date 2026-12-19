@@ -1,0 +1,170 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd"
+	child.project.url.inherit.append.path="false">
+	<modelVersion>4.0.0</modelVersion>
+	<!-- Parent and aggregator of minimalj, all ext projects and themes. The modules inherit the version, all have always the same.
+	Versioning: ../../guidelines.md (section "Branch Version Policy"), release process: ../../RELEASING.md -->
+	<groupId>org.minimalj</groupId>
+	<artifactId>mj-parent</artifactId>
+	<version>2.42.0</version>
+	<packaging>pom</packaging>
+	<name>Minimal-J Parent</name>
+	<description>Parent of Minimal-J, its extensions and themes</description>
+	<url>http://minimalj.org/</url>
+
+	<developers>
+		<developer>
+			<name>Bruno Eberhard</name>
+			<email>bruno.eberhard@pop.ch</email>
+		</developer>
+	</developers>
+
+	<licenses>
+		<license>
+			<name>Apache License, Version 2.0</name>
+			<url>http://www.apache.org/licenses/LICENSE-2.0.txt</url>
+		</license>
+	</licenses>
+
+	<scm child.scm.url.inherit.append.path="false" child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false">
+		<url>https://github.com/BrunoEberhard/minimal-j</url>
+		<connection>scm:git:git://github.com/BrunoEberhard/minimal-j.git</connection>
+		<developerConnection>scm:git:git@github.com:BrunoEberhard/minimal-j.git</developerConnection>
+	</scm>
+
+	<properties>
+		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+		<!-- Modules needing a newer Java set maven.compiler.release -->
+		<maven.compiler.source>1.8</maven.compiler.source>
+		<maven.compiler.target>1.8</maven.compiler.target>
+		<!-- The tests in uitest open a browser, they only run with the profile uitest -->
+		<uitest.skip>true</uitest.skip>
+	</properties>
+
+	<modules>
+		<module>../..</module>
+		<module>../cheerpj</module>
+		<module>../historized</module>
+		<module>../ignite</module>
+		<module>../javafx</module>
+		<module>../lanterna</module>
+		<module>../memory</module>
+		<module>../metamodel</module>
+		<module>../nanohttpd</module>
+		<module>../rest</module>
+		<module>../servlet</module>
+		<module>../swingfxbrowser</module>
+		<module>../thymeleaf</module>
+		<module>../uitest</module>
+		<module>../undertow</module>
+		<module>../vaadin</module>
+		<module>../themes/glas</module>
+		<module>../themes/industrial</module>
+		<module>../themes/light</module>
+		<module>../themes/metal</module>
+		<module>../themes/office</module>
+		<module>../themes/soft</module>
+	</modules>
+
+	<profiles>
+		<profile>
+			<id>uitest</id>
+			<properties>
+				<uitest.skip>false</uitest.skip>
+			</properties>
+		</profile>
+		<profile>
+			<!-- Deploys all modules to GitHub Packages. Only minimalj is also released to Maven Central,
+			see profile sonatype-release in ../../pom.xml -->
+			<id>github-workflow</id>
+			<activation>
+				<property>
+					<name>github-workflow</name>
+				</property>
+			</activation>
+
+			<distributionManagement>
+				<repository>
+					<id>github</id>
+					<name>GitHub Packages</name>
+					<url>https://maven.pkg.github.com/BrunoEberhard/minimal-j</url>
+				</repository>
+			</distributionManagement>
+		</profile>
+	</profiles>
+
+	<build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-compiler-plugin</artifactId>
+					<version>3.10.1</version>
+				</plugin>
+				<plugin>
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-jar-plugin</artifactId>
+					<version>3.2.2</version>
+					<configuration>
+						<archive>
+							<manifest>
+								<addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+							</manifest>
+						</archive>
+					</configuration>
+				</plugin>
+				<plugin>
+					<!-- Release versions on GitHub Packages cannot be overwritten. Deploy only if all modules were built -->
+					<groupId>org.apache.maven.plugins</groupId>
+					<artifactId>maven-deploy-plugin</artifactId>
+					<version>3.1.4</version>
+					<configuration>
+						<deployAtEnd>true</deployAtEnd>
+					</configuration>
+				</plugin>
+				<plugin>
+					<groupId>org.codehaus.mojo</groupId>
+					<artifactId>versions-maven-plugin</artifactId>
+					<version>2.18.0</version>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+	</build>
+
+	<!-- Versions of the modules and common dependencies. The modules declare them without <version> -->
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.minimalj</groupId>
+				<artifactId>minimalj</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.minimalj</groupId>
+				<artifactId>metamodel</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.minimalj.theme</groupId>
+				<artifactId>glas</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.minimalj.theme</groupId>
+				<artifactId>light</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.minimalj.theme</groupId>
+				<artifactId>metal</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>junit</groupId>
+				<artifactId>junit</artifactId>
+				<version>4.13.2</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+</project>

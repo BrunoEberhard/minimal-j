@@ -18,6 +18,12 @@ To build the project:
 mvn clean install
 ```
 
+To build it together with all ext projects and themes:
+
+```bash
+./mvnw -f ext/mj-parent/pom.xml clean install
+```
+
 ## Project Structure
 
 - `src/main/java` - Main source code
@@ -117,16 +123,19 @@ you did not edit it, it most likely has stray CRLF line endings in your working 
 
 - `master` must always hold a stable (non-SNAPSHOT) version.
 - `develop` must always hold a SNAPSHOT version.
+- Minimal-J, all ext projects and themes have the same version. It is defined in `ext/mj-parent/pom.xml`, the
+  parent of all. Change it only with
+
+  ```
+  ./mvnw -f ext/mj-parent/pom.xml versions:set -DnewVersion=<version> -DgenerateBackupPoms=false
+  ```
 
 This is enforced by `check-branch-version.sh` at the repository root, in two places:
 - CI: `.github/workflows/java-build.yaml` runs it on every push to `master`/`develop` and fails the
-  build if the `pom.xml` version violates the rule for that branch. This is the actual guarantee,
+  build if the version violates the rules. This is the actual guarantee,
   since it can't be skipped by a contributor.
 - Locally (opt-in, for immediate feedback): run `git config core.hooksPath .githooks` once per
-  clone to install a pre-commit hook that runs the same check before every commit - including
-  automated commits made by `mvn release:prepare` (see RELEASING.md), so a missing
-  `-DupdateWorkingCopyVersions=false` is caught before it's committed rather than after it's
-  pushed. The hook can be bypassed with `git commit --no-verify`, so it is only a convenience, not
+  clone to install a pre-commit hook that runs the same check before every commit. The hook can be bypassed with `git commit --no-verify`, so it is only a convenience, not
   the enforcement mechanism.
 
 ## Contributing
@@ -139,12 +148,7 @@ This is enforced by `check-branch-version.sh` at the repository root, in two pla
 
 ## Release Process
 
-- Update version in pom.xml
-- Update release notes
-- Build and test the project
-- Deploy to Maven Central
-- Tag the release in Git
-- Update documentation
+See RELEASING.md
 
 ## Contact
 

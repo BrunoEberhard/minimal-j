@@ -78,7 +78,7 @@ public class CheerpjHTTPD extends NanoHTTPD {
 			}
 			return transaction(headers, inputFileName);
 		} else if (path.equals("/application.png")) {
-			return newChunkedResponse(Status.OK, "png", Application.getInstance().getIcon());
+			return newChunkedResponse(Status.OK, "image/png", Resources.getApplicationIcon());
 		} else {
 			int index = uriString.lastIndexOf('.');
 			if (index > -1 && index < uriString.length() - 1) {

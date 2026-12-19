@@ -321,10 +321,12 @@ public class InMemoryRepository implements Repository {
 					if (subject != null) {
 						UserData userData = subject.getUser();
 						Class<?> propertyClass = property.getClazz();
-						if (propertyClass.isAssignableFrom(userData.getClass())) {
+						if (propertyClass == String.class) {
+							property.setValue(object, subject.getName());
+						} else if (userData == null) {
+							// Subject without UserData, there is nothing to reference
+						} else if (propertyClass.isAssignableFrom(userData.getClass())) {
 							property.setValue(object, userData);
-						} else if (propertyClass == String.class) {
-							property.setValue(object, userData.getName());
 						} else if (View.class.isAssignableFrom(propertyClass)) {
 							Object view = ViewUtils.view(userData, CloneHelper.newInstance(propertyClass));
 							property.setValue(object, view);

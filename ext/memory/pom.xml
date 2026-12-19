@@ -2,46 +2,25 @@
 	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 	<!-- Versioning: ../../guidelines.md (section "Branch Version Policy"), release process: ../../RELEASING.md -->
-	<groupId>org.minimalj</groupId>
+	<parent>
+		<groupId>org.minimalj</groupId>
+		<artifactId>mj-parent</artifactId>
+		<version>2.42.0</version>
+		<relativePath>../mj-parent/pom.xml</relativePath>
+	</parent>
 	<artifactId>memory</artifactId>
-	<version>0.2.0.0</version>
 	<name>In Memory Repository</name>
 	<description>A Repository that keeps all data in the (VM) memory</description>
-
-	<properties>
-	       <maven.compiler.source>8</maven.compiler.source>
-	       <maven.compiler.target>8</maven.compiler.target>
-	</properties>
-
-	<build>
-		<extensions>
-			<extension>
-				<groupId>org.apache.maven.wagon</groupId>
-				<artifactId>wagon-ftp</artifactId>
-				<version>3.3.2</version>
-			</extension>
-		</extensions>
-	</build>
 
 	<dependencies>
 		<dependency>
 			<groupId>org.minimalj</groupId>
 			<artifactId>minimalj</artifactId>
-			<version>[1.21.0.0,)</version>
 		</dependency>
 		<dependency>
 			<groupId>junit</groupId>
 			<artifactId>junit</artifactId>
-			<version>4.13.1</version>
 			<scope>test</scope>
 		</dependency>
 	</dependencies>
-
-	<distributionManagement>
-		<repository>
-			<id>openech-repository</id>
-			<url>ftp://ftp.openech.ch/public_html/repository</url>
-		</repository>
-	</distributionManagement>
-
 </project>
