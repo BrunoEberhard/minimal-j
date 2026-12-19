@@ -66,7 +66,10 @@ class PlateFrameDecorator {
 		boolean decorated = false;
 		for (Component component : contentPane.getComponents()) {
 			if (component instanceof JToolBar) {
-				plate((JToolBar) component, new Insets(gap, gap, 0, gap), 2, arc, "PlateTheme.ToolBar");
+				// optional. Not named "padding", FlatLaf would expect insets
+				Object innerGap = UIManager.get("PlateTheme.ToolBar.innerGap");
+				int padding = innerGap instanceof Integer ? (Integer) innerGap : 2;
+				plate((JToolBar) component, new Insets(gap, gap, 0, gap), padding, arc, "PlateTheme.ToolBar");
 				decorated = true;
 			} else if (component instanceof JSplitPane) {
 				JSplitPane splitPane = (JSplitPane) component;

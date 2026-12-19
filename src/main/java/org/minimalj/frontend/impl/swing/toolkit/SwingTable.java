@@ -3,9 +3,11 @@ package org.minimalj.frontend.impl.swing.toolkit;
 import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Container;
 import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.Font;
+import java.awt.Insets;
 import java.awt.Rectangle;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -24,11 +26,13 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.ListSelectionModel;
 import javax.swing.RowSorter.SortKey;
 import javax.swing.SortOrder;
 import javax.swing.UIManager;
 import javax.swing.border.Border;
+import javax.swing.border.EmptyBorder;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.event.RowSorterEvent;
@@ -416,6 +420,25 @@ public class SwingTable<T> extends FlatScrollPane implements ITable<T> {
 			public ColumnTableCellEditor(ColumnFilter columnFilter) {
 				this.columnFilter = columnFilter;
 				this.editor = (Component) columnFilter.getComponent(new ColumnFilterChangeListener(columnFilter));
+				removeVerticalMargin(editor);
+			}
+			
+			// The height is given by the row of the table. A vertical margin would only cut off the text
+			private void removeVerticalMargin(Component component) {
+				if (component instanceof JTextField) {
+					JTextField textField = (JTextField) component;
+					if (textField.getBorder() instanceof EmptyBorder) {
+						Insets insets = ((EmptyBorder) textField.getBorder()).getBorderInsets();
+						textField.setBorder(BorderFactory.createEmptyBorder(0, insets.left, 0, insets.right));
+					} else if (textField.getMargin() != null) {
+						Insets margin = textField.getMargin();
+						textField.setMargin(new Insets(0, margin.left, 0, margin.right));
+					}
+				} else if (component instanceof Container) {
+					for (Component child : ((Container) component).getComponents()) {
+						removeVerticalMargin(child);
+					}
+				}
 			}
 			
 			@Override
