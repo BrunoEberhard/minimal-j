@@ -29,12 +29,6 @@ body {
 	border: none;
 }
 
-#navigationHeader {
-	background: rgb(0, 0, 0, 0.06);
-	height: 4em;
-	line-height: 4.1em;
-}
-
 .secondHeader {
 	box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.26);
 	border: none;

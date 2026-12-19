@@ -122,17 +122,6 @@ body {
 	height: var(--secondHeaderButtonSize);
 }
 
-#navigationHeader {
-	height: var(--secondHeaderHeight);
-	flex-shrink: 0;
-	position: relative;
-	box-sizing: border-box;
-	display: flex;
-	align-items: center;
-	flex-direction: row-reverse;
-	background: var(--pageHeaderBackground);
-}
-
 #navigation {
 	flex-grow: 1;
 	overflow: auto;
@@ -903,7 +892,6 @@ label.invisible {
 	#header { grid-template-columns: min-content minmax(0, 1fr) minmax(0, max-content); }
 	#headerEnd, #search { min-width: 0; }
 	.headerButton { flex-shrink: 0; }
-	#navigationHeader { display: none; }
 	#navigation { max-height: 100%}
 	#pageContainer { height: 100%}
 	/* not working with ie: #pageContainer .page:not(:last-child) { display: none; } */	.page { display: none; }
