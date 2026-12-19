@@ -1,0 +1,22 @@
+= Glas Theme
+
+Header, navigation, pages and dialogs are floating glass plates on a soft color gradient.
+
+image::doc/screenshot.png[]
+
+== How to use
+
+Add this module to the classpath and start a Minimal-J application with html frontend with -DMjCss=glas.css
+
+The theme needs the body layout with headerNavigation, header, navigationContainer and pageContainer. This is newer
+than the release 2.41.2 of Minimal-J.
+
+== Application specific parts
+
+glas.css works without any other css file. The last section "Application specific" contains styles for elements which
+Minimal-J itself doesn't create or show. They have no effect as long as an application doesn't use them:
+
+* `#applicationVersion` is hidden by default. Show it with `#applicationVersion { display: block; }`
+* `.formElementActionText` is a css class for texts in own form elements
+
+Own css files can be added after the theme: -DMjCss=glas.css,my.css

@@ -1,0 +1,29 @@
+= Metal Theme
+
+Variant of the Glas Theme in brushed aluminium.
+
+image::doc/screenshot.png[]
+
+== How to use with the html frontend
+
+Add this module to the classpath and start a Minimal-J application with html frontend with -DMjCss=metal.css
+
+metal.css imports glas.css, so the theme glas must be on the classpath, too. With maven this is done by the dependency.
+The theme glas also describes the needed version of Minimal-J and the application specific parts.
+
+== How to use with the swing frontend
+
+image::doc/screenshot_swing.png[]
+
+Set the Look&Feel before the first window is opened:
+
+[source,java]
+----
+@Override
+public void initFrontend() {
+	MetalLaf.setup();
+}
+----
+
+The values are in MetalLaf.properties. The module needs FlatLaf like the swing frontend of Minimal-J. The application has to
+provide it.

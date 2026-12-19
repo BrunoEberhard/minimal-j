@@ -56,9 +56,14 @@ Uses nanoHttpd as server infrastructure. Supports WebSockets.
 
 Use thymeleaf for custom web pages
 
-== soft
+== themes
 
-A css theme is by https://krockds.com/
+Themes for the html frontend (css). Metal and industrial also have a Look&Feel for the swing frontend. Every theme is a module of its own:
+
+* glas: bright, translucent surfaces on a soft color gradient
+* metal: variant of glas in brushed aluminium
+* industrial: variant of metal in matte, blasted aluminium
+* soft: inspired by https://krockds.com/
 
 = Abandoned projects
 

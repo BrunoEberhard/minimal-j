@@ -1,0 +1,199 @@
+/* ---------- Theme "Metal": variant of "Glas" in brushed gray ----------
+   Replaces only colors, surfaces and gloss of glas.css: plates like brushed aluminium, background like titanium,
+   a slow shimmer of light across the header, steel blue as accent.
+   Contains nothing application specific, for these parts see the section at the end of glas.css. */
+
+@import url("glas.css");
+
+:root {
+	--accent: #3d6488;
+	--accent-dark: #2b4a68;
+	--accent-soft: rgba(61, 100, 136, 0.16);
+	--text: #1e2228;
+	--text-soft: #5a6069;
+
+	--glass: rgba(236, 238, 241, 0.62);
+	--glass-strong: rgba(240, 242, 245, 0.86);
+	--glass-edge: rgba(255, 255, 255, 0.85);
+	--glass-line: rgba(20, 25, 35, 0.10);
+	--glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 -1px 0 rgba(0, 0, 0, 0.06) inset,
+		0 10px 28px rgba(15, 20, 30, 0.28), 0 2px 6px rgba(15, 20, 30, 0.14);
+
+	/* fine brush strokes and a sheen from above, for all metal surfaces */
+	--brushed: repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0px, rgba(255, 255, 255, 0.05) 1px,
+		rgba(0, 0, 0, 0.012) 1px, rgba(0, 0, 0, 0.012) 4px);
+	--sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(255, 255, 255, 0.10) 40%,
+		rgba(0, 0, 0, 0.04) 100%);
+
+	--formGroupBackground: rgba(255, 255, 255, 0.30);
+}
+
+/* background: dark titanium with bright reflections */
+body {
+	background:
+		repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.035) 0px, rgba(255, 255, 255, 0.035) 1px,
+			rgba(0, 0, 0, 0.035) 1px, rgba(0, 0, 0, 0.035) 3px),
+		linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.22) 32%, transparent 44%,
+			transparent 62%, rgba(255, 255, 255, 0.14) 72%, transparent 82%),
+		radial-gradient(ellipse 70% 60% at 15% 0%, rgba(235, 238, 242, 0.55), transparent 70%),
+		linear-gradient(160deg, #a7adb5 0%, #7d848d 45%, #969ca4 70%, #6c727a 100%);
+	background-attachment: fixed;
+}
+
+/* ---------- Metal plates ---------- */
+
+body::before, #navigationContainer, .page {
+	background: var(--brushed), var(--sheen), var(--glass);
+}
+
+/* slow shimmer of light across the header */
+body::after {
+	content: "";
+	grid-area: 1 / 1 / 2 / -1;
+	margin-bottom: var(--bodyGapWidth);
+	border-radius: var(--radius);
+	pointer-events: none;
+	background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.0) 40%,
+		rgba(255, 255, 255, 0.65) 50%, rgba(255, 255, 255, 0.0) 60%, transparent 65%);
+	background-size: 300% 100%;
+	background-repeat: no-repeat;
+	animation: headerShimmer 9s ease-in-out infinite;
+}
+
+@keyframes headerShimmer {
+	0% { background-position: 150% 0; }
+	45%, 100% { background-position: -50% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+	body::after {
+		animation: none;
+		display: none;
+	}
+}
+
+#applicationIcon {
+	filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35)) grayscale(0.3);
+}
+
+#pageTitle, .pageTitle, .dialogHeader {
+	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.button {
+	stroke: #3c424b;
+	fill: #3c424b;
+}
+
+#search {
+	border: 1px solid rgba(0, 0, 0, 0.15);
+	background: linear-gradient(180deg, rgba(210, 214, 219, 0.7), rgba(245, 246, 248, 0.85));
+	box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18), 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* ---------- Navigation: selected item as polished bar ---------- */
+
+ul a.selected {
+	background: linear-gradient(180deg, #ffffff 0%, #e4e7eb 55%, #d5d9de 100%);
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 1) inset, 0 1px 3px rgba(0, 0, 0, 0.22);
+}
+
+ul a.selected::before {
+	background: linear-gradient(180deg, #6f92b4, var(--accent-dark));
+}
+
+ul a:hover {
+	background: rgba(255, 255, 255, 0.45);
+}
+
+/* ---------- Tiles and tables ---------- */
+
+.pageContent .dashContainer, #queryBottom div {
+	background: var(--sheen), rgba(255, 255, 255, 0.35);
+	border-color: rgba(255, 255, 255, 0.8);
+}
+
+table.table tr.headers th {
+	background: linear-gradient(180deg, rgba(250, 251, 252, 0.9), rgba(222, 225, 229, 0.85));
+}
+
+table tbody tr:nth-child(even) {
+	background: rgba(255, 255, 255, 0.32);
+}
+
+table.table tbody tr:hover {
+	background: rgba(255, 255, 255, 0.65);
+}
+
+/* ---------- Forms: slightly engraved fields ---------- */
+
+input, .checkBoxContainer, select, textarea, .lookup .text, .dropdown {
+	border: 1px solid rgba(0, 0, 0, 0.16);
+	background: linear-gradient(180deg, rgba(232, 235, 238, 0.85), rgba(255, 255, 255, 0.92));
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+	background: #ffffff;
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.10), 0 0 0 3px var(--accent-soft);
+}
+
+/* ---------- Buttons: steel with a glossy edge ---------- */
+
+button, button:hover {
+	border: 1px solid rgba(20, 35, 55, 0.55);
+	color: #ffffff;
+	text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.35);
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.40) 0%, rgba(255, 255, 255, 0.10) 48%, rgba(255, 255, 255, 0) 100%),
+		linear-gradient(180deg, #6a8aa8, var(--accent-dark));
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.55) inset, 0 3px 8px rgba(15, 25, 40, 0.30);
+}
+
+.dialogFooter button:not(:last-child), .dialogFooter button:not(:last-child):hover {
+	color: #2a3038;
+	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+	border-color: rgba(0, 0, 0, 0.18);
+	background:
+		var(--brushed),
+		linear-gradient(180deg, #ffffff 0%, #e3e6ea 50%, #cfd3d8 100%);
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 1) inset, 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+button[disabled], button:hover[disabled="true"] {
+	color: var(--text-soft);
+	text-shadow: none;
+	border-color: rgba(0, 0, 0, 0.10);
+	background: rgba(255, 255, 255, 0.45);
+	box-shadow: none;
+}
+
+/* ---------- Dialogs ---------- */
+
+dialog {
+	background: var(--brushed), var(--sheen), var(--glass-strong);
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.95) inset, 0 24px 60px rgba(10, 15, 25, 0.45),
+		0 4px 12px rgba(10, 15, 25, 0.20);
+}
+
+dialog::backdrop {
+	background: rgba(20, 25, 35, 0.30);
+}
+
+.dialogFooter {
+	background: linear-gradient(180deg, rgba(225, 228, 232, 0.6), rgba(205, 209, 214, 0.6));
+}
+
+.contextMenu {
+	background: var(--brushed), var(--sheen), var(--glass-strong);
+}
+
+@media print {
+	body, #navigationContainer, .page, dialog {
+		background: white;
+	}
+
+	body::after {
+		display: none;
+	}
+}

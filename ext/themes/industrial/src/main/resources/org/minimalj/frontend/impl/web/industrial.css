@@ -1,0 +1,150 @@
+/* ---------- Theme "Industrial": contemporary metal ----------
+   Variant of metal.css. The brushed, polished aluminium gets matte, blasted aluminium (like the case of current
+   devices): fine grain instead of brush strokes, almost no gloss, matte and flat buttons, depth only by a light edge
+   on top and a shadow below. A single, broad gleam on the background, the header without animation.
+   Contains nothing application specific, for these parts see the section at the end of glas.css. */
+
+@import url("metal.css");
+
+:root {
+	/* grain instead of brush strokes; metal.css puts --brushed on all metal surfaces */
+	--brushed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.22 0 0 0 -0.105'/%3E%3C/filter%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0.26 0 0 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23d%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23l%29'/%3E%3C/svg%3E");
+	--sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 30%);
+
+	/* opaque plates instead of glass: metal is not transparent */
+	--glass: rgba(234, 236, 239, 0.94);
+	--glass-strong: rgba(238, 240, 243, 0.97);
+	--glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 -1px 0 rgba(0, 0, 0, 0.05) inset,
+		0 12px 32px rgba(15, 20, 30, 0.22), 0 2px 5px rgba(15, 20, 30, 0.12);
+
+	/* accent: anodized blue, a bit clearer than the steel blue */
+	--accent: #34628f;
+	--accent-dark: #284d72;
+	--accent-soft: rgba(52, 98, 143, 0.18);
+}
+
+/* background: matte, darker aluminium with grain and a soft light at the top left */
+body {
+	background:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='d'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0.22 0 0 0 -0.105'/%3E%3C/filter%3E%3Cfilter id='l'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0.26 0 0 -0.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url%28%23d%29'/%3E%3Crect width='100%25' height='100%25' filter='url%28%23l%29'/%3E%3C/svg%3E"),
+		linear-gradient(118deg, transparent 18%, rgba(255, 255, 255, 0.16) 38%, transparent 58%),
+		radial-gradient(ellipse 80% 70% at 10% 0%, rgba(232, 235, 239, 0.45), transparent 70%),
+		linear-gradient(165deg, #a3a9b0 0%, #858c95 50%, #737a83 100%);
+	background-attachment: fixed;
+}
+
+/* header without the moving shimmer */
+body::after {
+	display: none;
+	animation: none;
+}
+
+/* softer engraving: only a hint of the light edge below titles */
+#pageTitle, .pageTitle, .dialogHeader {
+	text-shadow: 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- Navigation: selected item as matte, slightly raised surface ---------- */
+
+ul a.selected {
+	background: #f6f7f9;
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 1) inset, 0 1px 2px rgba(0, 0, 0, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
+}
+
+ul a.selected::before {
+	background: var(--accent);
+}
+
+ul a:hover {
+	background: rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- Tiles and tables: matte ---------- */
+
+.pageContent .dashContainer, #queryBottom div {
+	background: rgba(255, 255, 255, 0.4);
+	border-color: rgba(255, 255, 255, 0.7);
+}
+
+table.table tr.headers th {
+	background: #e3e6ea;
+	box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+table tbody tr:nth-child(even) {
+	background: rgba(255, 255, 255, 0.35);
+}
+
+/* ---------- Forms: flat, slightly engraved fields ---------- */
+
+input, .checkBoxContainer, select, textarea, .lookup .text, .dropdown {
+	border: 1px solid rgba(0, 0, 0, 0.14);
+	background: #f8f9fa;
+	box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.08);
+}
+
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+	background: #ffffff;
+	border-color: var(--accent);
+	box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.06), 0 0 0 3px var(--accent-soft);
+}
+
+/* ---------- Buttons: matte anodized, light edge on top, no gloss ---------- */
+
+button, button:hover {
+	border: 1px solid rgba(15, 35, 60, 0.45);
+	color: #ffffff;
+	text-shadow: none;
+	background: var(--accent);
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.22) inset, 0 1px 2px rgba(15, 25, 40, 0.25), 0 3px 8px rgba(15, 25, 40, 0.12);
+	transition: background-color 0.12s, box-shadow 0.12s;
+}
+
+button:hover {
+	background: #3b6c9c;
+}
+
+button:active {
+	background: var(--accent-dark);
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+.dialogFooter button:not(:last-child), .dialogFooter button:not(:last-child):hover {
+	color: #2a3038;
+	text-shadow: none;
+	border-color: rgba(0, 0, 0, 0.16);
+	background: #f1f3f5;
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 1) inset, 0 1px 2px rgba(0, 0, 0, 0.14), 0 3px 8px rgba(0, 0, 0, 0.06);
+}
+
+.dialogFooter button:not(:last-child):hover {
+	background: #f8f9fa;
+}
+
+.dialogFooter button:not(:last-child):active {
+	background: #e4e7ea;
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.15);
+}
+
+button[disabled], button:hover[disabled="true"] {
+	color: var(--text-soft);
+	border-color: rgba(0, 0, 0, 0.10);
+	background: rgba(255, 255, 255, 0.45);
+	box-shadow: none;
+}
+
+/* ---------- Dialogs ---------- */
+
+dialog {
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 60px rgba(10, 15, 25, 0.35),
+		0 4px 12px rgba(10, 15, 25, 0.16);
+}
+
+.dialogFooter {
+	background: rgba(220, 224, 228, 0.55);
+}
+
+#search {
+	background: #f3f4f6;
+	box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.12), 0 1px 0 rgba(255, 255, 255, 0.7);
+}

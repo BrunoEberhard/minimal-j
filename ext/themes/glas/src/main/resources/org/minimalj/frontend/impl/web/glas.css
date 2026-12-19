@@ -1,0 +1,574 @@
+/* ---------- Theme "Glas": bright, translucent surfaces on a soft color gradient ----------
+   Header, navigation, pages and dialogs are floating glass plates (backdrop-filter) with round corners, a fine
+   light edge on top and a soft shadow. Loaded after mj.css, needs no other css file.
+   Styles for elements which Minimal-J itself doesn't create or show are collected at the end of the file
+   in the section "Application specific". */
+
+:root {
+	--bodyGapWidth: 9px;
+	--headerHeight: 2.6rem;
+	--secondHeaderHeight: 2rem;
+
+	--accent: #0a7cff;
+	--accent-dark: #0060d6;
+	--accent-soft: rgba(10, 124, 255, 0.14);
+	--text: #1d2433;
+	--text-soft: #5b6578;
+
+	--glass: rgba(255, 255, 255, 0.42);
+	--glass-strong: rgba(255, 255, 255, 0.78);
+	--glass-edge: rgba(255, 255, 255, 0.75);
+	--glass-line: rgba(30, 40, 70, 0.08);
+	--glass-blur: blur(22px) saturate(180%);
+	--glass-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 10px 30px rgba(31, 45, 90, 0.12),
+		0 2px 6px rgba(31, 45, 90, 0.06);
+	--radius: 10px;
+
+	/* variables of mj.css */
+	--borderColor: rgba(30, 40, 70, 0.12);
+	--headerBackground: transparent;
+	--pageHeaderBackground: transparent;
+	--navigationBackground: transparent;
+	--contentBackground: transparent;
+	--formGroupBackground: rgba(255, 255, 255, 0.35);
+	--formGroupMargin: 10px;
+}
+
+/* background: soft color spots, visible blurred through the glass */
+body {
+	box-sizing: border-box;
+	padding: var(--bodyGapWidth);
+	/* the space below the header is part of the first row and not a gap: additional (empty) elements in body
+	would add a row with a gap each and enlarge the margin at the bottom */
+	gap: 0 var(--bodyGapWidth);
+	grid-template-rows: calc(var(--headerHeight) + var(--bodyGapWidth)) minmax(200px, 1fr);
+	color: var(--text);
+	font-size: 12px;
+	font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+	background:
+		radial-gradient(ellipse 55% 55% at 5% 0%, rgba(90, 160, 255, 0.85), transparent 70%),
+		radial-gradient(ellipse 45% 50% at 100% 5%, rgba(175, 125, 255, 0.70), transparent 70%),
+		radial-gradient(ellipse 50% 55% at 90% 100%, rgba(80, 215, 195, 0.70), transparent 70%),
+		radial-gradient(ellipse 45% 50% at 0% 100%, rgba(255, 170, 135, 0.65), transparent 70%),
+		radial-gradient(ellipse 35% 35% at 45% 55%, rgba(255, 220, 240, 0.55), transparent 70%),
+		linear-gradient(160deg, #dfe9f8 0%, #e6e4f5 50%, #e3f1ef 100%);
+	background-attachment: fixed;
+}
+
+::selection {
+	background: var(--accent-soft);
+}
+
+td, th {
+	color: var(--text);
+}
+
+/* ---------- Glass plates ---------- */
+
+/* one plate for both headerNavigation and header */
+body::before {
+	content: "";
+	grid-area: 1 / 1 / 2 / -1;
+	margin-bottom: var(--bodyGapWidth);
+	/* below the content of both parts */
+	z-index: -1;
+}
+
+#headerNavigation, #header {
+	margin-bottom: var(--bodyGapWidth);
+}
+
+body::before, #navigationContainer, .page, .contextMenu {
+	background: var(--glass);
+	-webkit-backdrop-filter: var(--glass-blur);
+	backdrop-filter: var(--glass-blur);
+	border: 1px solid var(--glass-edge);
+	border-radius: var(--radius);
+	box-shadow: var(--glass-shadow);
+	box-sizing: border-box;
+}
+
+#pageContainer {
+	gap: var(--bodyGapWidth);
+	overflow: auto;
+}
+
+/* header and content of a plate are on the same glass */
+#navigationContainer, .page, .pageContentAndActions {
+	gap: 0;
+}
+
+#navigationContainer, .page {
+	overflow: hidden;
+}
+
+/* ---------- Header ---------- */
+
+#header {
+	align-items: center;
+	padding-right: 0.4rem;
+}
+
+#applicationLink {
+	margin-left: 0.7rem;
+}
+
+#applicationIcon {
+	width: 1.6rem;
+	height: 1.6rem;
+	filter: drop-shadow(0 1px 2px rgba(31, 45, 90, 0.25));
+}
+
+#pageTitle {
+	font-size: 13px;
+	font-weight: 600;
+	color: var(--text);
+}
+
+.button {
+	stroke: #4a5366;
+	fill: #4a5366;
+}
+
+.button:hover {
+	stroke: var(--accent);
+	fill: var(--accent);
+}
+
+.headerButton, .pageButton {
+	border-radius: 6px;
+	transition: background 0.15s;
+}
+
+.headerButton:hover, .pageButton:hover {
+	background: rgba(255, 255, 255, 0.7);
+}
+
+#search {
+	height: 1.9em;
+	padding: 0 0.9em;
+	border: 1px solid rgba(255, 255, 255, 0.8);
+	border-radius: 999px;
+	background: rgba(255, 255, 255, 0.55);
+	box-shadow: inset 0 1px 3px rgba(31, 45, 90, 0.10);
+	color: var(--text);
+}
+
+#search:focus {
+	background: rgba(255, 255, 255, 0.85);
+	box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* ---------- Icons of page headers and dialogs ----------
+   The svg lines of index.html get invisible and are replaced by slightly engraved icons (svg with own gradients
+   as background), which look like the search field: brighter than the surroundings, with an inner shadow on top
+   and a light edge at the bottom. The close button of a dialog has no own class (.dialogHeader .pageButton). */
+
+:root {
+	--icon-filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f3f4f6'/%3E%3Cstop offset='1' stop-color='%23fafbfc'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23959ca6'/%3E%3Cstop offset='1' stop-color='%23c3c8ce'/%3E%3C/linearGradient%3E%3Cfilter id='i' filterUnits='userSpaceOnUse' x='0' y='0' width='24' height='24'%3E%3CfeOffset dx='0' dy='1.1'/%3E%3CfeGaussianBlur stdDeviation='0.8' result='b'/%3E%3CfeComposite operator='out' in='SourceGraphic' in2='b' result='r'/%3E%3CfeFlood flood-color='black' flood-opacity='0.28'/%3E%3CfeComposite operator='in' in2='r' result='sh'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='sh'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23i)'%3E%3Cpath d='M4 5.2c0-.7.5-1.2 1.2-1.2h13.6c.7 0 1.2.5 1.2 1.2 0 .3-.1.6-.3.8L14 12.4v5.4c0 .4-.2.7-.5.9l-2.4 1.4c-.6.3-1.3-.1-1.3-.8v-6.9L4.3 6c-.2-.2-.3-.5-.3-.8z' fill='url(%23g)' stroke='url(%23s)' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+	--icon-filter-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e6f0fa'/%3E%3Cstop offset='1' stop-color='%23f2f7fd'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236f93b8'/%3E%3Cstop offset='1' stop-color='%23abc2da'/%3E%3C/linearGradient%3E%3Cfilter id='i' filterUnits='userSpaceOnUse' x='0' y='0' width='24' height='24'%3E%3CfeOffset dx='0' dy='1.1'/%3E%3CfeGaussianBlur stdDeviation='0.8' result='b'/%3E%3CfeComposite operator='out' in='SourceGraphic' in2='b' result='r'/%3E%3CfeFlood flood-color='black' flood-opacity='0.28'/%3E%3CfeComposite operator='in' in2='r' result='sh'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='sh'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23i)'%3E%3Cpath d='M4 5.2c0-.7.5-1.2 1.2-1.2h13.6c.7 0 1.2.5 1.2 1.2 0 .3-.1.6-.3.8L14 12.4v5.4c0 .4-.2.7-.5.9l-2.4 1.4c-.6.3-1.3-.1-1.3-.8v-6.9L4.3 6c-.2-.2-.3-.5-.3-.8z' fill='url(%23g)' stroke='url(%23s)' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+	--icon-save: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f3f4f6'/%3E%3Cstop offset='1' stop-color='%23fafbfc'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23959ca6'/%3E%3Cstop offset='1' stop-color='%23c3c8ce'/%3E%3C/linearGradient%3E%3Cfilter id='i' filterUnits='userSpaceOnUse' x='0' y='0' width='24' height='24'%3E%3CfeOffset dx='0' dy='1.1'/%3E%3CfeGaussianBlur stdDeviation='0.8' result='b'/%3E%3CfeComposite operator='out' in='SourceGraphic' in2='b' result='r'/%3E%3CfeFlood flood-color='black' flood-opacity='0.28'/%3E%3CfeComposite operator='in' in2='r' result='sh'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='sh'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23i)'%3E%3Cpath d='M6 3.5h10.3l4.2 4.2V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5z' fill='url(%23g)' stroke='url(%23s)' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M8 3.5v3.8c0 .4.3.7.7.7h6.1c.4 0 .7-.3.7-.7V3.5' fill='none' stroke='url(%23s)' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3Crect x='7' y='12.5' width='10' height='8' rx='1' fill='%23ffffff' stroke='url(%23s)' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+	--icon-save-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e6f0fa'/%3E%3Cstop offset='1' stop-color='%23f2f7fd'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236f93b8'/%3E%3Cstop offset='1' stop-color='%23abc2da'/%3E%3C/linearGradient%3E%3Cfilter id='i' filterUnits='userSpaceOnUse' x='0' y='0' width='24' height='24'%3E%3CfeOffset dx='0' dy='1.1'/%3E%3CfeGaussianBlur stdDeviation='0.8' result='b'/%3E%3CfeComposite operator='out' in='SourceGraphic' in2='b' result='r'/%3E%3CfeFlood flood-color='black' flood-opacity='0.28'/%3E%3CfeComposite operator='in' in2='r' result='sh'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='sh'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23i)'%3E%3Cpath d='M6 3.5h10.3l4.2 4.2V18a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 18V6A2.5 2.5 0 0 1 6 3.5z' fill='url(%23g)' stroke='url(%23s)' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3Cpath d='M8 3.5v3.8c0 .4.3.7.7.7h6.1c.4 0 .7-.3.7-.7V3.5' fill='none' stroke='url(%23s)' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3Crect x='7' y='12.5' width='10' height='8' rx='1' fill='%23ffffff' stroke='url(%23s)' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+	--icon-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f3f4f6'/%3E%3Cstop offset='1' stop-color='%23fafbfc'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23959ca6'/%3E%3Cstop offset='1' stop-color='%23c3c8ce'/%3E%3C/linearGradient%3E%3Cfilter id='i' filterUnits='userSpaceOnUse' x='0' y='0' width='24' height='24'%3E%3CfeOffset dx='0' dy='1.1'/%3E%3CfeGaussianBlur stdDeviation='0.8' result='b'/%3E%3CfeComposite operator='out' in='SourceGraphic' in2='b' result='r'/%3E%3CfeFlood flood-color='black' flood-opacity='0.28'/%3E%3CfeComposite operator='in' in2='r' result='sh'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='sh'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23i)'%3E%3Ccircle cx='12' cy='4.8' r='2.6' fill='url(%23g)' stroke='url(%23s)' stroke-width='1.5'/%3E%3Ccircle cx='12' cy='12' r='2.6' fill='url(%23g)' stroke='url(%23s)' stroke-width='1.5'/%3E%3Ccircle cx='12' cy='19.2' r='2.6' fill='url(%23g)' stroke='url(%23s)' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E");
+	--icon-more-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e6f0fa'/%3E%3Cstop offset='1' stop-color='%23f2f7fd'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236f93b8'/%3E%3Cstop offset='1' stop-color='%23abc2da'/%3E%3C/linearGradient%3E%3Cfilter id='i' filterUnits='userSpaceOnUse' x='0' y='0' width='24' height='24'%3E%3CfeOffset dx='0' dy='1.1'/%3E%3CfeGaussianBlur stdDeviation='0.8' result='b'/%3E%3CfeComposite operator='out' in='SourceGraphic' in2='b' result='r'/%3E%3CfeFlood flood-color='black' flood-opacity='0.28'/%3E%3CfeComposite operator='in' in2='r' result='sh'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='sh'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23i)'%3E%3Ccircle cx='12' cy='4.8' r='2.6' fill='url(%23g)' stroke='url(%23s)' stroke-width='1.5'/%3E%3Ccircle cx='12' cy='12' r='2.6' fill='url(%23g)' stroke='url(%23s)' stroke-width='1.5'/%3E%3Ccircle cx='12' cy='19.2' r='2.6' fill='url(%23g)' stroke='url(%23s)' stroke-width='1.5'/%3E%3C/g%3E%3C/svg%3E");
+	--icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f3f4f6'/%3E%3Cstop offset='1' stop-color='%23fafbfc'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23959ca6'/%3E%3Cstop offset='1' stop-color='%23c3c8ce'/%3E%3C/linearGradient%3E%3Cfilter id='i' filterUnits='userSpaceOnUse' x='0' y='0' width='24' height='24'%3E%3CfeOffset dx='0' dy='1.1'/%3E%3CfeGaussianBlur stdDeviation='0.8' result='b'/%3E%3CfeComposite operator='out' in='SourceGraphic' in2='b' result='r'/%3E%3CfeFlood flood-color='black' flood-opacity='0.28'/%3E%3CfeComposite operator='in' in2='r' result='sh'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='sh'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23i)'%3E%3Cpath d='M7 7l10 10M17 7L7 17' stroke='url(%23s)' stroke-width='5.8' stroke-linecap='round'/%3E%3Cpath d='M7 7l10 10M17 7L7 17' stroke='url(%23g)' stroke-width='2.6' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+	--icon-close-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e6f0fa'/%3E%3Cstop offset='1' stop-color='%23f2f7fd'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236f93b8'/%3E%3Cstop offset='1' stop-color='%23abc2da'/%3E%3C/linearGradient%3E%3Cfilter id='i' filterUnits='userSpaceOnUse' x='0' y='0' width='24' height='24'%3E%3CfeOffset dx='0' dy='1.1'/%3E%3CfeGaussianBlur stdDeviation='0.8' result='b'/%3E%3CfeComposite operator='out' in='SourceGraphic' in2='b' result='r'/%3E%3CfeFlood flood-color='black' flood-opacity='0.28'/%3E%3CfeComposite operator='in' in2='r' result='sh'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='sh'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23i)'%3E%3Cpath d='M7 7l10 10M17 7L7 17' stroke='url(%23s)' stroke-width='5.8' stroke-linecap='round'/%3E%3Cpath d='M7 7l10 10M17 7L7 17' stroke='url(%23g)' stroke-width='2.6' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+	--icon-maximize: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f3f4f6'/%3E%3Cstop offset='1' stop-color='%23fafbfc'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23959ca6'/%3E%3Cstop offset='1' stop-color='%23c3c8ce'/%3E%3C/linearGradient%3E%3Cfilter id='i' filterUnits='userSpaceOnUse' x='0' y='0' width='24' height='24'%3E%3CfeOffset dx='0' dy='1.1'/%3E%3CfeGaussianBlur stdDeviation='0.8' result='b'/%3E%3CfeComposite operator='out' in='SourceGraphic' in2='b' result='r'/%3E%3CfeFlood flood-color='black' flood-opacity='0.28'/%3E%3CfeComposite operator='in' in2='r' result='sh'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='sh'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23i)'%3E%3Crect x='4.5' y='4.5' width='15' height='15' rx='3.5' fill='url(%23g)' stroke='url(%23s)' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+	--icon-maximize-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23e6f0fa'/%3E%3Cstop offset='1' stop-color='%23f2f7fd'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%236f93b8'/%3E%3Cstop offset='1' stop-color='%23abc2da'/%3E%3C/linearGradient%3E%3Cfilter id='i' filterUnits='userSpaceOnUse' x='0' y='0' width='24' height='24'%3E%3CfeOffset dx='0' dy='1.1'/%3E%3CfeGaussianBlur stdDeviation='0.8' result='b'/%3E%3CfeComposite operator='out' in='SourceGraphic' in2='b' result='r'/%3E%3CfeFlood flood-color='black' flood-opacity='0.28'/%3E%3CfeComposite operator='in' in2='r' result='sh'/%3E%3CfeMerge%3E%3CfeMergeNode in='SourceGraphic'/%3E%3CfeMergeNode in='sh'/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%3Cg filter='url(%23i)'%3E%3Crect x='4.5' y='4.5' width='15' height='15' rx='3.5' fill='url(%23g)' stroke='url(%23s)' stroke-width='1.6' stroke-linejoin='round' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.closeButton, .dialogHeader .pageButton, .filterButton, .downloadButton, .sideBarActionButton {
+	--icon: var(--icon-close);
+	--icon-hover: var(--icon-close-hover);
+	/* whole area including the padding: the icon has its own margin */
+	background: var(--icon) center / 100% 100% no-repeat;
+	border-radius: 0;
+	/* light edge at the bottom like the search field */
+	filter: drop-shadow(0 0.7px 0 rgba(255, 255, 255, 0.95));
+}
+
+.closeButton > *, .dialogHeader .pageButton > *, .filterButton > *, .downloadButton > *,
+	.sideBarActionButton > * {
+	/* only invisible, not removed: the download button contains the link for the download */
+	opacity: 0;
+}
+
+.closeButton:hover, .dialogHeader .pageButton:hover, .filterButton:hover,
+	.downloadButton:hover, .sideBarActionButton:hover {
+	background: var(--icon-hover) center / 100% 100% no-repeat;
+}
+
+.dialogHeader .maximizeButton {
+	--icon: var(--icon-maximize);
+	--icon-hover: var(--icon-maximize-hover);
+}
+
+.filterButton {
+	--icon: var(--icon-filter);
+	--icon-hover: var(--icon-filter-hover);
+}
+
+.downloadButton {
+	--icon: var(--icon-save);
+	--icon-hover: var(--icon-save-hover);
+}
+
+.sideBarActionButton {
+	--icon: var(--icon-more);
+	--icon-hover: var(--icon-more-hover);
+}
+
+/* ---------- Navigation ---------- */
+
+.pageHeader {
+	border-bottom: 1px solid var(--glass-line);
+}
+
+#navigation {
+	padding-top: 0.3rem;
+}
+
+#navigation ul > * {
+	border-radius: 6px;
+	color: var(--text);
+}
+
+/* a bar at the left side marks the selected item */
+ul a {
+	position: relative;
+	border-left: transparent 8px solid;
+	margin-left: -8px;
+	transition: background 0.15s;
+}
+
+ul a::before {
+	content: '';
+	position: absolute;
+	left: -6px;
+	top: 0;
+	bottom: 0;
+	width: 4px;
+	margin: 2px;
+	border-radius: 2px;
+}
+
+ul a.selected::before {
+	background: var(--accent);
+}
+
+ul a.selected {
+	background: rgba(255, 255, 255, 0.78);
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 2px 8px rgba(31, 45, 90, 0.10);
+	font-weight: 600;
+}
+
+ul a:hover {
+	background: rgba(255, 255, 255, 0.5);
+}
+
+ul a[disabled]:hover {
+	background: unset;
+}
+
+.action, .pageContent a, dialog a {
+	color: var(--accent);
+}
+
+.action[disabled] {
+	color: var(--text-soft);
+}
+
+/* ---------- Pages ---------- */
+
+/* navigation and content a bit larger than the basic font */
+#navigationContainer, .page {
+	font-size: 13px;
+}
+
+.pageTitle {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--text);
+	/* visually centered to the icons without enlarging the header */
+	position: relative;
+	top: 2px;
+}
+
+.pageContent {
+	padding-top: 0.6rem;
+}
+
+.actionSideBar {
+	background: rgba(255, 255, 255, 0.3);
+	border-left: 1px solid var(--glass-line);
+}
+
+.pageContent .dashContainer {
+	background: rgba(255, 255, 255, 0.38);
+	border: 1px solid var(--glass-edge);
+	border-radius: 8px;
+	box-shadow: var(--glass-shadow);
+}
+
+.pageContent .dashTitle {
+	font-weight: 600;
+	border-bottom: 1px solid var(--glass-line);
+}
+
+#queryBottom {
+	margin-top: 30px;
+	display: flex;
+	justify-content: center;
+	align-items: flex-start;
+	align-content: flex-start;
+	gap: 30px;
+	flex-basis: 100px;
+	flex-wrap: wrap;
+}
+
+#queryBottom div {
+	padding: 30px 50px;
+	border: none;
+	background: rgba(255, 255, 255, 0.5);
+	border-radius: var(--radius);
+	box-shadow: var(--glass-shadow);
+}
+
+/* ---------- Tables ---------- */
+
+/* first column aligned with the captions of the filter above */
+table.table th:first-child, table.table td:first-child {
+	padding-left: 8px;
+}
+
+/* only the visible header row: thead also contains an empty row for the column widths */
+table.table tr.headers th {
+	font-weight: 600;
+	color: var(--text-soft);
+	border-bottom: 1px solid rgba(30, 40, 70, 0.14);
+	padding-top: 0.55em;
+	padding-bottom: 0.55em;
+	background: rgba(255, 255, 255, 0.55);
+	-webkit-backdrop-filter: blur(12px);
+	backdrop-filter: blur(12px);
+}
+
+/* no padding above the header row, it would be visible as bright bar */
+.pageContent > table.table > thead, .pageContent > .contentCustomFilter > table.table > thead {
+	padding-top: 0;
+	top: 0;
+	background: transparent;
+}
+
+table tbody tr:nth-child(even) {
+	background: rgba(255, 255, 255, 0.38);
+}
+
+table.table tbody tr:hover {
+	background: rgba(255, 255, 255, 0.7);
+}
+
+table tbody tr:nth-child(even).selected,
+table tbody tr:nth-child(odd).selected {
+	background: var(--accent-soft);
+}
+
+/* ---------- Forms ---------- */
+
+input, .checkBoxContainer, select, textarea, .lookup .text {
+	border: 1px solid rgba(30, 40, 70, 0.14);
+	border-radius: 6px;
+	background: rgba(255, 255, 255, 0.72);
+	color: var(--text);
+	transition: box-shadow 0.15s, border-color 0.15s, background 0.15s;
+}
+
+input[disabled], .checkBoxContainer[disabled], select[disabled],
+	textarea[disabled], .form .lookup .text[disabled] {
+	border: 1px dashed rgba(30, 40, 70, 0.14);
+	background: rgba(255, 255, 255, 0.35);
+}
+
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+	outline: none;
+	border: 1px solid var(--accent);
+	background: rgba(255, 255, 255, 0.92);
+	box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+input[type="checkbox"] {
+	accent-color: var(--accent);
+}
+
+input[type="checkbox"]:focus-visible {
+	outline: 2px solid var(--accent);
+}
+
+.dropdown, .dropdown::selection {
+	border-radius: 6px;
+	border-color: rgba(30, 40, 70, 0.14);
+	background: rgba(255, 255, 255, 0.72);
+}
+
+textarea {
+	width: 100%;
+}
+
+label {
+	padding-top: 0.4em;
+	color: var(--text-soft);
+}
+
+fieldset label {
+	padding-top: 0px;
+}
+
+/* ---------- Buttons: slightly glossy capsules ---------- */
+
+button {
+	padding: 0.45em 1.2em;
+	border: 1px solid rgba(0, 70, 170, 0.35);
+	border-radius: 999px;
+	color: white;
+	font-weight: 600;
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0) 100%),
+		linear-gradient(180deg, #3d9bff, var(--accent-dark));
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 4px 12px rgba(10, 100, 230, 0.28);
+	transition: filter 0.15s, box-shadow 0.15s, transform 0.05s;
+}
+
+button:hover {
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.38) 0%, rgba(255, 255, 255, 0.12) 45%, rgba(255, 255, 255, 0) 100%),
+		linear-gradient(180deg, #3d9bff, var(--accent-dark));
+	filter: brightness(1.08);
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 6px 16px rgba(10, 100, 230, 0.35);
+}
+
+button:active {
+	transform: translateY(1px);
+	filter: brightness(0.95);
+}
+
+/* bright glass capsules beside the main action (last button in the dialog) */
+.dialogFooter button:not(:last-child), .dialogFooter button:not(:last-child):hover {
+	color: var(--accent-dark);
+	border-color: rgba(255, 255, 255, 0.9);
+	background:
+		linear-gradient(180deg, rgba(255, 255, 255, 0.95) 0%, rgba(255, 255, 255, 0.55) 100%);
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 1) inset, 0 3px 10px rgba(31, 45, 90, 0.12);
+}
+
+button[disabled], button:hover[disabled="true"] {
+	color: var(--text-soft);
+	border-color: rgba(30, 40, 70, 0.12);
+	background: rgba(255, 255, 255, 0.5);
+	box-shadow: none;
+	filter: none;
+	transform: none;
+}
+
+/* ---------- Dialogs ---------- */
+
+dialog {
+	border: 1px solid var(--glass-edge);
+	border-radius: 12px;
+	background: var(--glass-strong);
+	-webkit-backdrop-filter: var(--glass-blur);
+	backdrop-filter: var(--glass-blur);
+	box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 24px 60px rgba(31, 45, 90, 0.25),
+		0 4px 12px rgba(31, 45, 90, 0.10);
+	overflow: hidden;
+}
+
+dialog::backdrop {
+	background: rgba(40, 55, 90, 0.18);
+	-webkit-backdrop-filter: blur(3px);
+	backdrop-filter: blur(3px);
+}
+
+dialog.fullscreen {
+	border-radius: 0;
+}
+
+.dialogHeader {
+	background: transparent;
+	color: var(--text);
+	border-bottom: 1px solid var(--glass-line);
+	padding-left: 1rem;
+	height: 2.5em;
+	line-height: 1.8em;
+	font-size: 15px;
+	font-weight: bold;
+}
+
+.dialogHeader .button {
+	align-self: center;
+}
+
+.dialogFooter {
+	background: rgba(255, 255, 255, 0.35);
+	border-top: 1px solid var(--glass-line);
+}
+
+.dialogFooter button {
+	min-width: 7rem;
+	padding: 0.2rem 1rem;
+	margin-top: 0.3rem;
+	margin-bottom: 0.3rem;
+}
+
+/* ---------- Context menu ---------- */
+
+.contextMenu {
+	background: var(--glass-strong);
+	border-radius: 8px;
+	padding-top: 0.3rem;
+	padding-bottom: 0.3rem;
+}
+
+/* ---------- Print: without glass ---------- */
+
+@media print {
+	body {
+		background: white;
+		padding: 0;
+	}
+
+	body::before {
+		display: none;
+	}
+
+	#navigationContainer, .page, dialog {
+		background: white;
+		box-shadow: none;
+		border: none;
+		-webkit-backdrop-filter: none;
+		backdrop-filter: none;
+	}
+}
+
+/* ---------- Application specific ----------
+   Not needed by Minimal-J itself and without effect as long as an application doesn't use these elements.
+   Can be reused: create form elements with the css class or make the element visible as described.
+   Everything above this section is independent of the application. */
+
+/* The version is hidden by mj.css. To show it an application adds in its own css file:
+   #applicationVersion { display: block; }
+   It floats above the bottom of the page without using space. */
+#applicationVersion {
+	position: fixed;
+	font-size: x-small;
+	opacity: 0.6;
+	bottom: calc(var(--bodyGapWidth) + 0.2rem);
+	right: calc(var(--bodyGapWidth) + 1rem);
+	z-index: 10;
+	color: var(--text-soft);
+	pointer-events: none;
+}
+
+/* Text beside an action in a form element, css class set by the application */
+.formElementActionText {
+	color: var(--text) !important;
+}
