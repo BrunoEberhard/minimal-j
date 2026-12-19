@@ -42,6 +42,8 @@ import javax.swing.table.AbstractTableModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableCellRenderer;
+import javax.swing.table.TableColumn;
+import javax.swing.table.TableModel;
 
 import org.minimalj.application.Configuration;
 import org.minimalj.frontend.Frontend.IComponent;
@@ -91,7 +93,7 @@ public class SwingTable<T> extends FlatScrollPane implements ITable<T> {
 		this.listener = listener;
 		
 		tableModel = new ItemTableModel(keys);
-		table = new JTable(tableModel);
+		table = new ColumnFittingTable(tableModel);
 		tableModel.updateColumns();
 
 		table.setSelectionMode(multiSelect ? ListSelectionModel.MULTIPLE_INTERVAL_SELECTION : ListSelectionModel.SINGLE_SELECTION);
@@ -382,14 +384,6 @@ public class SwingTable<T> extends FlatScrollPane implements ITable<T> {
 		
 		private void updateColumns() {
 			width = 0;
-			for (Property property : properties) {
-				Width widthAnnotation = property.getAnnotation(Width.class);
-				if (widthAnnotation != null) {
-					width += widthAnnotation.value();
-				} else {
-					width += Width.DEFAULT;
-				}
-			}
 
 			filters = new ColumnFilter[keys.length];
 			tableCellEditors = new TableCellEditor[keys.length];
@@ -401,16 +395,30 @@ public class SwingTable<T> extends FlatScrollPane implements ITable<T> {
 				column++;
 			}
 			
-	        for (int i = 0; i<properties.size(); i++) {
-	        	Width widthAnnotation = properties.get(i).getAnnotation(Width.class);
-	        	int width = widthAnnotation != null ? widthAnnotation.value() : Width.DEFAULT;
-	        	table.getColumnModel().getColumn(i).setPreferredWidth(width);
-	        	if (width < Width.DEFAULT) {
-	        		table.getColumnModel().getColumn(i).setMaxWidth(width * 2);
-	        	}
-	        }
+			for (int i = 0; i < properties.size(); i++) {
+				Width widthAnnotation = properties.get(i).getAnnotation(Width.class);
+				int columnWidth = widthAnnotation != null ? widthAnnotation.value() : Width.DEFAULT;
+				width += columnWidth;
+				TableColumn tableColumn = table.getColumnModel().getColumn(i);
+				if (columnWidth < Width.DEFAULT) {
+					// JTable gives additional space only to the columns without limit, so the narrow ones have to fit from the start
+					columnWidth = fitToFont(columnWidth);
+					tableColumn.setMaxWidth(columnWidth * 2);
+				}
+				tableColumn.setPreferredWidth(columnWidth);
+			}
 		}
-		
+
+		/**
+		 * The values of Width are meant for the content of a cell with a font of size 12. A Look&amp;Feel can have a larger
+		 * font (also because of the scaling of the screen) and margins in the cells. Dates need a few pixels more.
+		 */
+		private int fitToFont(int width) {
+			Insets margins = UIManager.getInsets("Table.cellMargins");
+			int margin = margins != null ? UIScale.scale(margins.left + margins.right) : 0;
+			return Math.max(width, width * table.getFont().getSize() / 12) + margin + UIScale.scale(4);
+		}
+
 		private class ColumnTableCellEditor extends AbstractCellEditor implements TableCellEditor, TableCellRenderer {
 			private static final long serialVersionUID = 1L;
 
@@ -566,23 +574,10 @@ public class SwingTable<T> extends FlatScrollPane implements ITable<T> {
 					color = getColor(Column.getColor(column, object, value));
 				}
 				styles = column.getFontStyles(object, value);
-				ColumnAlignment alignment = column.getAlignment();
-				if (alignment == ColumnAlignment.center) {
-					setHorizontalAlignment(JLabel.CENTER);
-				} else if (alignment == ColumnAlignment.end) {
-					setHorizontalAlignment(JLabel.TRAILING);
-				} else {
-					setHorizontalAlignment(JLabel.LEADING);
-				}
 			} else {
 				stringValue = Rendering.toString(value, property);
 				color = getColor(Rendering.getColor(object, value));
 				styles = Rendering.getFontStyles(object, value);
-				if (Properties.isNumber(property)) {
-					setHorizontalAlignment(JLabel.TRAILING);
-				} else {
-					setHorizontalAlignment(JLabel.LEADING);
-				}
 			}
 
 			if (!Objects.equals(getForeground(), color)) {
@@ -590,23 +585,7 @@ public class SwingTable<T> extends FlatScrollPane implements ITable<T> {
 			}
 			
 			Component c = super.getTableCellRendererComponent(table, stringValue, isSelected, hasFocus, row, columnIndex);
-			if (property instanceof Column) {
-				Column column = (Column) property;
-				ColumnAlignment alignment = column.getAlignment();
-				if (alignment == ColumnAlignment.center) {
-					setHorizontalAlignment(JLabel.CENTER);
-				} else if (alignment == ColumnAlignment.end) {
-					setHorizontalAlignment(JLabel.TRAILING);
-				} else {
-					setHorizontalAlignment(JLabel.LEADING);
-				}
-			} else {
-				if (Properties.isNumber(property)) {
-					setHorizontalAlignment(JLabel.TRAILING);
-				} else {
-					setHorizontalAlignment(JLabel.LEADING);
-				}
-			}
+			setHorizontalAlignment(alignment(property));
 			if (styles != null && !styles.isEmpty()) {
 				Font font = getFont();
 				if (styles.contains(FontStyle.BOLD)) {
@@ -627,6 +606,51 @@ public class SwingTable<T> extends FlatScrollPane implements ITable<T> {
 		}
 	}
 	
+	/**
+	 * If there is not enough space for all columns JTable makes all of them smaller. But the content of the narrow
+	 * columns (numbers, dates) is useless if it is cut off. So the wide columns have to give way first.
+	 */
+	private static class ColumnFittingTable extends JTable {
+		private static final long serialVersionUID = 1L;
+
+		public ColumnFittingTable(TableModel model) {
+			super(model);
+		}
+
+		@Override
+		public void doLayout() {
+			List<TableColumn> columns = Collections.list(getColumnModel().getColumns());
+			int required = columns.stream().mapToInt(c -> isNarrow(c) ? c.getPreferredWidth() : c.getMinWidth()).sum();
+			boolean userIsResizing = getTableHeader() != null && getTableHeader().getResizingColumn() != null;
+			if (userIsResizing || required > getWidth()) {
+				super.doLayout();
+				return;
+			}
+			int[] minWidths = columns.stream().mapToInt(TableColumn::getMinWidth).toArray();
+			columns.stream().filter(this::isNarrow).forEach(c -> c.setMinWidth(c.getPreferredWidth()));
+			super.doLayout();
+			for (int i = 0; i < minWidths.length; i++) {
+				columns.get(i).setMinWidth(minWidths[i]);
+			}
+		}
+
+		private boolean isNarrow(TableColumn column) {
+			return column.getMaxWidth() < Integer.MAX_VALUE;
+		}
+	}
+
+	// numbers are at the end if the Column doesn't specify something else (same as JsonTable)
+	private static int alignment(Property property) {
+		ColumnAlignment alignment = property instanceof Column ? ((Column<?, ?>) property).getAlignment() : null;
+		if (alignment == ColumnAlignment.center) {
+			return JLabel.CENTER;
+		} else if (alignment == ColumnAlignment.end || Properties.isNumber(property)) {
+			return JLabel.TRAILING;
+		} else {
+			return JLabel.LEADING;
+		}
+	}
+
 	private static Color getColor(ColorName colorName) {
 		if (colorName != null) {
 			switch (colorName) {
