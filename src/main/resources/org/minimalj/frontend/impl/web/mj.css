@@ -67,16 +67,24 @@ body {
 	height: var(--headerButtonSize);
 }
 
+#headerBody {
+	overflow: hidden;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+}
+
 #headerEnd {
 	display: flex;
 	flex-wrap: nowrap;
 	align-items: center;
+	padding-right: calc(var(--headerButtonSize) / 3);
 }
 
+/* opened by searchButton */
 #search {
+	display: none;
 	border: solid 1px #888;
 	height: 1.55em;
-	margin-right: 2em;
 }
 
 #search input:focus {
@@ -887,13 +895,14 @@ label.invisible {
 .strike { text-decoration: line-through; }
 
 @media screen and (min-width: 992px) {
-	#search { display: inline !important; }
-	#searchButton { display: none; }
 	#sideBarActionButton, #tableFilterButton { display: none; }
 }
 
 @media screen and (max-width: 991px) {
-	#search { display: none; }
+	/* if space is short first the title and then the search field shrinks, the buttons keep their size */
+	#header { grid-template-columns: min-content minmax(0, 1fr) minmax(0, max-content); }
+	#headerEnd, #search { min-width: 0; }
+	.headerButton { flex-shrink: 0; }
 	#navigationHeader { display: none; }
 	#navigation { max-height: 100%}
 	#pageContainer { height: 100%}

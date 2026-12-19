@@ -90,6 +90,7 @@ $ICON
 			document.getElementById("searchButton").classList.remove("hide");
 		} else if (dataObject.hasSearchPages === false) {
 			document.getElementById("search").setAttribute("disabled", "true");
+			closeSearch();
 			document.getElementById("searchButton").classList.add("hide");
 		}		
 		if ("showPage" in dataObject) {
@@ -1835,8 +1836,14 @@ $ICON
 			};
 			send(data, true);
 		} else {
-			searchElement.style.display = "none";
+			closeSearch();
 		}
+	}
+	
+	function closeSearch() {
+		var searchElement = document.getElementById("search");
+		searchElement.style.display = "none";
+		searchElement.value = "";
 	}
 	
 	function querySearch() {
@@ -1848,8 +1855,7 @@ $ICON
 	function searchButtonAction() {
 		var searchElement = document.getElementById("search");
 		if (searchElement.style.display == "inline") {
-			searchElement.style.display = "none";
-			searchElement.value = "";
+			closeSearch();
 		} else {
 			searchElement.style.display = "inline";
 			searchElement.focus();
@@ -2091,6 +2097,36 @@ $ICON
 					<rect x="0" y="75%" width="100%" height="0.25em"/>
 				</g>
 			</svg>
+			<svg id="wait" class="button headerButton" style="width: 0em;">
+				<g style="stroke-width:3px;stroke-linecap:square"> 	
+					<line x1="6%" y1="93%" x2="93%" y2="93%" />
+				</g>
+			</svg>
+		</div>
+		<div id="headerBody">
+			<span id="pageTitle" style="padding-left: 1em; padding-bottom: 0.5em;"></span>
+		</div>
+		<div id="headerEnd">
+			<input type="search" id="search" onkeydown="if (event.keyCode == 13) search();" />
+			<svg id="searchButton" class="button headerButton hide" onclick="searchButtonAction();">
+				<g style="stroke-width:16%;stroke-linecap:square"> 		
+					<line x1="59%" y1="59%" x2="91%" y2="91%" />
+					<circle cx="37%" cy="37%" r="30%" stroke-width="14%" fill="none" />
+				</g>
+			</svg>
+			<svg id="tableFilterButton" style="stroke-width:0px" class="filterButton headerButton button hide hidden-print" onclick="toggleFilter(evt);">
+				<line x1="7%" y1="12%" x2="50%" y2="57%" style="stroke-width:10%" />
+				<line x1="93%" y1="12%" x2="50%" y2="57%" style="stroke-width:10%" />
+				<line x1="7%" y1="12%" x2="93%" y2="12%" style="stroke-width:10%" />
+				<line x1="50%" y1="57%" x2="50%" y2="93%" style="stroke-width:15%" />
+			</svg>
+			<svg id="sideBarActionButton" class="button headerButton" onclick="toggleActionSideBar(evt);">
+				<g style="stroke-width:0px"> 		
+					<rect x="35%" y="13%" width="30%" height="17%"/>
+					<rect x="35%" y="46%" width="30%" height="17%"/>
+					<rect x="35%" y="80%" width="30%" height="17%"/>
+				</g>
+			</svg>
 			<svg id="logout" class="button headerButton" style="display: none;" onclick="logout()">
 	              <g style="stroke-width:13%;stroke-linecap:square"> 		
 	  				<title>Logout</title>
@@ -2113,36 +2149,6 @@ $ICON
 					<line x1="40%" y1="70%" x2="60%" y2="50%" />
 				</g>
 			</svg>		
-			<svg id="wait" class="button headerButton" style="width: 0em;">
-				<g style="stroke-width:3px;stroke-linecap:square"> 	
-					<line x1="6%" y1="93%" x2="93%" y2="93%" />
-				</g>
-			</svg>
-		</div>
-		<div id="headerBody">
-			<span id="pageTitle" style="padding-left: 1em; padding-bottom: 0.5em;"></span>
-		</div>
-		<div id="headerEnd">
-			<input type="search" id="search" onkeydown="if (event.keyCode == 13) search();" />
-			<svg id="searchButton" class="button headerButton" onclick="searchButtonAction();">
-				<g style="stroke-width:16%;stroke-linecap:square"> 		
-					<line x1="59%" y1="59%" x2="91%" y2="91%" />
-					<circle cx="37%" cy="37%" r="30%" stroke-width="14%" fill="none" />
-				</g>
-			</svg>
-			<svg id="tableFilterButton" style="stroke-width:0px" class="filterButton headerButton button hide hidden-print" onclick="toggleFilter(evt);">
-				<line x1="7%" y1="12%" x2="50%" y2="57%" style="stroke-width:10%" />
-				<line x1="93%" y1="12%" x2="50%" y2="57%" style="stroke-width:10%" />
-				<line x1="7%" y1="12%" x2="93%" y2="12%" style="stroke-width:10%" />
-				<line x1="50%" y1="57%" x2="50%" y2="93%" style="stroke-width:15%" />
-			</svg>
-			<svg id="sideBarActionButton" class="button headerButton" onclick="toggleActionSideBar(evt);">
-				<g style="stroke-width:0px"> 		
-					<rect x="35%" y="13%" width="30%" height="17%"/>
-					<rect x="35%" y="46%" width="30%" height="17%"/>
-					<rect x="35%" y="80%" width="30%" height="17%"/>
-				</g>
-			</svg>
 		</div>			
 	</div>
 	<div id="container">
