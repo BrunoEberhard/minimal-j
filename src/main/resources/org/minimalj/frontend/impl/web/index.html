@@ -8,6 +8,11 @@ $META
 <!-- Minimal-J Version: $MINIMALJ-VERSION -->
 <!-- Application Version: $APPLICATION-VERSION -->
 $BASE
+<script type="text/javascript">
+	// A relative base is resolved against the current url and pushState changes that. Without fixing the base
+	// the requests would go to the wrong path as soon as the depth of the route changes (/sales -> /sale/1)
+	document.querySelector("base").href = new URL(".", document.baseURI).href;
+</script>
 
 $IMPORT
 
@@ -1963,9 +1968,7 @@ $ICON
 	
 	function sendWebSocket(data) {
 		if (websocket == null || websocket.readyState > 1) {
-			var pathname = location.pathname;
-			var index = pathname.lastIndexOf("/");
-			pathname = pathname.substring(0, index + 1);
+			var pathname = new URL(".", document.baseURI).pathname;
 	
 			var wsProtocol = window.location.protocol === "https:" ? "wss" : "ws";
 			var hostAndPort = location.host + "$PORT";
