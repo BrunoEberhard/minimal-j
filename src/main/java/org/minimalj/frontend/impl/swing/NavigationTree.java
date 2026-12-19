@@ -3,11 +3,14 @@ package org.minimalj.frontend.impl.swing;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Dimension;
+import java.awt.Insets;
 import java.awt.LayoutManager;
 import java.util.List;
 
 import javax.swing.BorderFactory;
+import javax.swing.JComponent;
 import javax.swing.JPanel;
+import javax.swing.UIManager;
 
 import org.minimalj.frontend.action.Action;
 import org.minimalj.frontend.action.ActionGroup;
@@ -32,14 +35,25 @@ public class NavigationTree extends JPanel {
 		
 		for (Action action : actions) {
 			if (action instanceof ActionGroup) {
-				add(new SwingText(action.getName()));
+				addItem(new SwingText(action.getName()));
 				ActionGroup actionGroup = (ActionGroup) action;
 				add(new NavigationTree(actionGroup.getItems(), false));
 			} else {
-				add(new SwingActionText(action));
+				addItem(new SwingActionText(action));
 			}
 		}
 	}		
+
+	/**
+	 * A Look&amp;Feel can give the items some space with the Insets "Navigation.itemMargins"
+	 */
+	private void addItem(JComponent item) {
+		Insets margins = UIManager.getInsets("Navigation.itemMargins");
+		if (margins != null) {
+			item.setBorder(BorderFactory.createEmptyBorder(margins.top, margins.left, margins.bottom, margins.right));
+		}
+		add(item);
+	}
 
 	public static class VerticalLayoutManager implements LayoutManager {
 

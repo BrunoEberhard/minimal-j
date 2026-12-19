@@ -186,7 +186,9 @@ public class SwingTable<T> extends FlatScrollPane implements ITable<T> {
 	}
 	
 	private void bindRowHeightToFont() {
-		PropertyChangeListener listener = event -> table.setRowHeight(table.getFont().getSize() * 5 / 3 + 2);
+		// high enough for the font, but a Look&Feel can ask for more space
+		PropertyChangeListener listener = event -> table
+				.setRowHeight(Math.max(table.getFont().getSize() * 5 / 3 + 2, UIManager.getInt("Table.rowHeight")));
 		listener.propertyChange(null);
 		table.addPropertyChangeListener("UI", listener);
 	}
