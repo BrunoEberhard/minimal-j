@@ -15,7 +15,7 @@
 
 == Examples
 
-These small examples are currently deployed on CloudFoundry as online demo.
+These small examples are currently available as online demo.
 
 * link:../example/001_EmptyApplication/doc/001.adoc[Empty Application] The smallest application link:https://mjdemo.example.minimal-j.org/empty/[(online demo)]
 * link:../example/002_HelloWorld/doc/002.adoc[Hello World] The hello world and the greeting application link:https://mjdemo.example.minimal-j.org/greeting/[(online demo)]
