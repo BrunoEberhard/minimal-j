@@ -8,8 +8,8 @@ image::doc/screenshot.png[]
 
 Add this module to the classpath and start a Minimal-J application with html frontend with -DMjCss=glas.css
 
-The theme needs the body layout with headerNavigation, header, navigationContainer and pageContainer. This is newer
-than the release 2.41.2 of Minimal-J.
+The theme needs the body layout with headerNavigation, header, navigationContainer and pageContainer. It is
+available since Minimal-J 2.42.0.
 
 == Application specific parts
 
