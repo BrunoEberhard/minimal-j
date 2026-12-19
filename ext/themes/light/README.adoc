@@ -1,0 +1,48 @@
+= Light Theme
+
+Bright and calm: almost white surfaces, areas separated by fine lines, blue only as accent, font Inter.
+
+image::doc/screenshot.png[]
+
+== How to use with the html frontend
+
+Add this module to the classpath and start a Minimal-J application with html frontend with -DMjCss=light.css
+
+The theme needs the body layout with headerNavigation, header, navigationContainer and pageContainer. It is
+available since Minimal-J 2.42.0.
+
+== How to use with the swing frontend
+
+image::doc/screenshot_swing.png[]
+
+Set the Look&Feel before the first window is opened:
+
+[source,java]
+----
+@Override
+public void initFrontend() {
+	LightLaf.setup();
+}
+----
+
+The values are in LightLaf.properties. The module needs FlatLaf like the swing frontend of Minimal-J. The
+application has to provide it together with the font `com.formdev:flatlaf-fonts-inter`.
+
+== Application specific parts
+
+light.css works without any other css file. The last section "Application specific" contains styles for elements which
+Minimal-J itself doesn't create or show. They have no effect as long as an application doesn't use them:
+
+* `#applicationVersion` is hidden by default. Show it with `#applicationVersion { display: block; }`
+* `.formElementActionText` is a css class for texts in own form elements
+* `.addressFormElement` is a css class for own form elements with a limited height
+
+Own css files can be added after the theme: -DMjCss=light.css,my.css
+
+== Own Look&Feel
+
+PlateLaf is the base for a Look&Feel which shows tool bar, navigation and content as plates. The theme Office also uses it.
+
+== License of the font
+
+Inter by Rasmus Andersson is licensed under the SIL Open Font License, see inter_OFL.txt beside inter.woff2.

@@ -58,11 +58,13 @@ Use thymeleaf for custom web pages
 
 == themes
 
-Themes for the html frontend (css). Metal and industrial also have a Look&Feel for the swing frontend. Every theme is a module of its own:
+Themes for the html frontend (css). Light, office, metal and industrial also have a Look&Feel for the swing frontend. Every theme is a module of its own:
 
 * glas: bright, translucent surfaces on a soft color gradient
 * metal: variant of glas in brushed aluminium
 * industrial: variant of metal in matte, blasted aluminium
+* light: bright and calm, areas separated by fine lines
+* office: white cards on a gray surface after Microsoft Fluent 2
 * soft: inspired by https://krockds.com/
 
 = Abandoned projects

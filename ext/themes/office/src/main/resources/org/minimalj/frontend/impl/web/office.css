@@ -1,0 +1,656 @@
+/* ---------- Theme "Office": Microsoft Fluent 2 ----------
+   Follows the design system of Microsoft 365 (fluent2.microsoft.design): neutral grays, brand blue #0f6cbd, pages as
+   white cards with light shadow on a gray surface, small round corners (4px controls, 8px cards), Segoe UI, fields with
+   accent line at the bottom on focus, navigation with marker bar. Icons as fine lines in the style of the Fluent System
+   Icons. */
+
+:root {
+	/* Fluent 2: neutral colors (light) */
+	--ms-background1: #ffffff;
+	--ms-background1-hover: #f5f5f5;
+	--ms-background1-pressed: #e0e0e0;
+	--ms-background2: #fafafa;
+	--ms-background3: #f5f5f5;
+	--ms-background4: #f0f0f0;
+	--ms-background5: #ebebeb;
+	--ms-subtle-hover: #f5f5f5;
+	--ms-subtle-pressed: #e0e0e0;
+	--ms-subtle-selected: #ebebeb;
+	--ms-foreground1: #242424;
+	--ms-foreground2: #424242;
+	--ms-foreground3: #616161;
+	--ms-foreground-disabled: #bdbdbd;
+	--ms-background-disabled: #f0f0f0;
+	--ms-stroke1: #d1d1d1;
+	--ms-stroke1-hover: #c7c7c7;
+	--ms-stroke2: #e0e0e0;
+	--ms-stroke3: #f0f0f0;
+	--ms-stroke-accessible: #616161;
+
+	/* Fluent 2: brand color (web ramp "Communication Blue") */
+	--ms-brand: #0f6cbd;
+	--ms-brand-hover: #115ea3;
+	--ms-brand-pressed: #0c3b5e;
+	--ms-brand-background2: #ebf3fc;
+	--ms-brand-stroke2: #b4d6fa;
+
+	/* Fluent 2: elevation, shadows of ambient and key light */
+	--ms-shadow2: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.14);
+	--ms-shadow4: 0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14);
+	--ms-shadow8: 0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14);
+	--ms-shadow16: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.14);
+	--ms-shadow64: 0 0 8px rgba(0, 0, 0, 0.12), 0 32px 64px rgba(0, 0, 0, 0.14);
+
+	/* Fluent 2: round corners */
+	--ms-radius-medium: 4px;
+	--ms-radius-large: 6px;
+	--ms-radius-xlarge: 8px;
+
+	--ms-font: 'Segoe UI Variable Text', 'Segoe UI', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', system-ui, sans-serif;
+
+	/* Icons */
+	--ms-icon-close: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23424242' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+	--ms-icon-close-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f6cbd' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+	--ms-icon-filter: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23424242' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5h15M7.5 12h9M10.5 17.5h3'/%3E%3C/svg%3E");
+	--ms-icon-filter-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f6cbd' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 6.5h15M7.5 12h9M10.5 17.5h3'/%3E%3C/svg%3E");
+	--ms-icon-save: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23424242' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 4.5h10.6l3.4 3.4v10.6a1 1 0 0 1-1 1h-12a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1z'/%3E%3Cpath d='M8.5 4.5v4h6v-4M7.5 19.5v-5.5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v5.5'/%3E%3C/svg%3E");
+	--ms-icon-save-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f6cbd' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5.5 4.5h10.6l3.4 3.4v10.6a1 1 0 0 1-1 1h-12a1 1 0 0 1-1-1v-13a1 1 0 0 1 1-1z'/%3E%3Cpath d='M8.5 4.5v4h6v-4M7.5 19.5v-5.5a1 1 0 0 1 1-1h7a1 1 0 0 1 1 1v5.5'/%3E%3C/svg%3E");
+	--ms-icon-more: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23424242' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='12' r='1.1' fill='%23424242'/%3E%3Ccircle cx='12' cy='12' r='1.1' fill='%23424242'/%3E%3Ccircle cx='18' cy='12' r='1.1' fill='%23424242'/%3E%3C/svg%3E");
+	--ms-icon-more-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f6cbd' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='6' cy='12' r='1.1' fill='%230f6cbd'/%3E%3Ccircle cx='12' cy='12' r='1.1' fill='%230f6cbd'/%3E%3Ccircle cx='18' cy='12' r='1.1' fill='%230f6cbd'/%3E%3C/svg%3E");
+	--ms-icon-maximize: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23424242' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5.5' y='5.5' width='13' height='13' rx='2'/%3E%3C/svg%3E");
+	--ms-icon-maximize-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f6cbd' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='5.5' y='5.5' width='13' height='13' rx='2'/%3E%3C/svg%3E");
+	--ms-icon-menu: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23424242' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 7h15M4.5 12h15M4.5 17h15'/%3E%3C/svg%3E");
+	--ms-icon-menu-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f6cbd' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 7h15M4.5 12h15M4.5 17h15'/%3E%3C/svg%3E");
+	--ms-icon-search: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23424242' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='5.75'/%3E%3Cpath d='M14.75 14.75l4.75 4.75'/%3E%3C/svg%3E");
+	--ms-icon-search-hover: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%230f6cbd' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='10.5' cy='10.5' r='5.75'/%3E%3Cpath d='M14.75 14.75l4.75 4.75'/%3E%3C/svg%3E");
+	/* Variables of mj.css */
+	--bodyGapWidth: 8px;
+	--headerHeight: 3rem;
+	--secondHeaderHeight: 2.75rem;
+	--headerButtonSize: 1.25rem;
+	--navigationWidth: 15rem;
+	--borderColor: var(--ms-stroke2);
+	--headerBackground: transparent;
+	--pageHeaderBackground: transparent;
+	--navigationBackground: transparent;
+	--contentBackground: transparent;
+	--formGroupBackground: var(--ms-background2);
+}
+
+/* ---------- Basics ---------- */
+
+body {
+	box-sizing: border-box;
+	padding: 0 var(--bodyGapWidth) var(--bodyGapWidth) 0;
+	/* the gap below the header is part of the first row: further (empty) elements in body would otherwise append a row
+	with gap each */
+	gap: 0 var(--bodyGapWidth);
+	grid-template-rows: var(--headerHeight) minmax(200px, 1fr);
+	font-family: var(--ms-font);
+	font-size: 14px;
+	line-height: 20px;
+	color: var(--ms-foreground1);
+	background: var(--ms-background3);
+}
+
+::selection {
+	background: var(--ms-brand-stroke2);
+}
+
+/* ---------- Layout of forms and dialogs ---------- */
+
+textarea {
+	width: 100%;
+}
+
+label {
+	padding-top: 0.4em;
+}
+
+fieldset label {
+	padding-top: 0;
+}
+
+.form > div > div {
+	padding-top: 0.1em;
+	padding-bottom: 0.1em;
+}
+
+.dialogHeader .button {
+	align-self: center;
+}
+
+.dialogFooter button {
+	min-width: 7rem;
+	margin-top: 0.3rem;
+	margin-bottom: 0.3rem;
+}
+
+/* ---------- Texts ---------- */
+
+td, th {
+	color: var(--ms-foreground1);
+}
+
+/* ---------- Header: like the title bar of Microsoft 365 ---------- */
+
+#headerNavigation {
+	padding-left: var(--bodyGapWidth);
+}
+
+#header {
+	align-items: center;
+}
+
+#applicationLink {
+	margin-left: 0.5rem;
+}
+
+#applicationIcon {
+	width: 1.5rem;
+	height: 1.5rem;
+}
+
+#pageTitle {
+	font-size: 14px;
+	font-weight: 600;
+	color: var(--ms-foreground1);
+}
+
+/* Icon buttons: subtle button, square with small round corners */
+.button {
+	stroke: var(--ms-foreground2);
+	fill: var(--ms-foreground2);
+}
+
+.headerButton, .pageButton {
+	border-radius: var(--ms-radius-medium);
+	transition: background-color 0.1s;
+}
+
+.headerButton:hover, .pageButton:hover {
+	background-color: var(--ms-subtle-hover);
+}
+
+.headerButton:active, .pageButton:active {
+	background-color: var(--ms-subtle-pressed);
+}
+
+/* Search: search box, field with accent line on focus */
+#search {
+	height: 2rem;
+	width: min(28rem, 40vw);
+	padding: 0 0.75rem;
+	border: 1px solid transparent;
+	border-radius: var(--ms-radius-medium);
+	font: inherit;
+	color: var(--ms-foreground1);
+	background: var(--ms-background1);
+	box-shadow: var(--ms-shadow2);
+	transition: box-shadow 0.1s;
+}
+
+#search:hover {
+	border-color: var(--ms-stroke1-hover);
+}
+
+#search:focus {
+	outline: none;
+	border-color: var(--ms-stroke1);
+	box-shadow: inset 0 -2px 0 var(--ms-brand), var(--ms-shadow2);
+}
+
+/* ---------- Icons of page headers and dialogs ----------
+   The svg lines of index.html become invisible, the shape is a background in the inner area (content-box), the
+   hover surface fills the whole button. Only the close button of a dialog has no class of its own
+   (.dialogHeader .pageButton). */
+
+#navigationToggle, #searchButton, .closeButton, .dialogHeader .pageButton, .filterButton, .downloadButton,
+	.sideBarActionButton {
+	--icon: var(--ms-icon-close);
+	--icon-hover: var(--ms-icon-close-hover);
+	background: var(--icon) center / contain no-repeat content-box;
+}
+
+#navigationToggle > *, #searchButton > *, .closeButton > *, .dialogHeader .pageButton > *, .filterButton > *,
+	.downloadButton > *, .sideBarActionButton > * {
+	/* only invisible, not removed: the save button contains the link for the download */
+	opacity: 0;
+}
+
+#navigationToggle:hover, #searchButton:hover, .closeButton:hover, .dialogHeader .pageButton:hover,
+	.filterButton:hover, .downloadButton:hover, .sideBarActionButton:hover {
+	background: var(--icon-hover) center / contain no-repeat content-box, var(--ms-subtle-hover);
+}
+
+#navigationToggle {
+	--icon: var(--ms-icon-menu);
+	--icon-hover: var(--ms-icon-menu-hover);
+}
+
+#searchButton {
+	--icon: var(--ms-icon-search);
+	--icon-hover: var(--ms-icon-search-hover);
+}
+
+.dialogHeader .maximizeButton {
+	--icon: var(--ms-icon-maximize);
+	--icon-hover: var(--ms-icon-maximize-hover);
+}
+
+.filterButton {
+	--icon: var(--ms-icon-filter);
+	--icon-hover: var(--ms-icon-filter-hover);
+}
+
+.downloadButton {
+	--icon: var(--ms-icon-save);
+	--icon-hover: var(--ms-icon-save-hover);
+}
+
+.sideBarActionButton {
+	--icon: var(--ms-icon-more);
+	--icon-hover: var(--ms-icon-more-hover);
+}
+
+/* ---------- Navigation: nav drawer on the gray surface ---------- */
+
+#navigationContainer {
+	gap: 0;
+	overflow: hidden;
+	background: transparent;
+	font-size: 14px;
+}
+
+#navigation {
+	padding: 0.25rem 0.5rem 0.75rem;
+}
+
+/* Groups (div) semibold, entries (a) normal */
+#navigation ul > div {
+	color: var(--ms-foreground1);
+	font-weight: 600;
+}
+
+/* Entries of the navigation have the class "action" but are not blue like actions */
+#navigation ul > a {
+	font-weight: 400;
+	color: var(--ms-foreground2);
+}
+
+/* Entries: surface on hover, selected entry with marker bar at the left */
+ul a {
+	position: relative;
+	border-left: none;
+	margin-left: 0;
+	padding: 0.35rem 0.75rem;
+	border-radius: var(--ms-radius-medium);
+	color: var(--ms-foreground2);
+	font-weight: 400;
+	transition: background-color 0.1s;
+}
+
+ul a::before {
+	display: none;
+}
+
+ul a:hover {
+	color: var(--ms-foreground1);
+	background: var(--ms-subtle-hover);
+}
+
+#navigation ul a:hover {
+	color: var(--ms-foreground1);
+	background: var(--ms-background5);
+}
+
+ul a.selected, #navigation ul > a.selected {
+	color: var(--ms-foreground1);
+	background: var(--ms-background1);
+	font-weight: 600;
+	box-shadow: var(--ms-shadow2);
+}
+
+ul a.selected::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	top: 50%;
+	width: 3px;
+	height: 1rem;
+	transform: translateY(-50%);
+	border-radius: 2px;
+	background: var(--ms-brand);
+}
+
+.action, .pageContent a, dialog a {
+	color: var(--ms-brand);
+}
+
+.action:hover, .pageContent a:hover, dialog a:hover {
+	color: var(--ms-brand-hover);
+}
+
+.action[disabled] {
+	color: var(--ms-foreground-disabled);
+}
+
+/* ---------- Pages: white cards ---------- */
+
+#pageContainer {
+	gap: var(--bodyGapWidth);
+	overflow: auto;
+}
+
+.page {
+	gap: 0;
+	overflow: hidden;
+	font-size: 14px;
+	background: var(--ms-background1);
+	border-radius: var(--ms-radius-xlarge);
+	box-shadow: var(--ms-shadow4);
+}
+
+.pageContentAndActions {
+	gap: 0;
+}
+
+.pageHeader {
+	padding-left: 1rem;
+	padding-right: 0.5rem;
+	border-bottom: 1px solid var(--ms-stroke3);
+}
+
+.pageTitle {
+	font-size: 16px;
+	font-weight: 600;
+	line-height: 22px;
+	color: var(--ms-foreground1);
+}
+
+.pageContent {
+	padding-top: 0.25rem;
+}
+
+.actionSideBar {
+	background: var(--ms-background2);
+	border-left: 1px solid var(--ms-stroke3);
+}
+
+/* Tiles of the dashboard: cards */
+.pageContent .dashContainer {
+	background: var(--ms-background1);
+	border: 1px solid var(--ms-stroke2);
+	border-radius: var(--ms-radius-xlarge);
+	box-shadow: var(--ms-shadow2);
+}
+
+.pageContent .dashTitle {
+	font-size: 14px;
+	font-weight: 600;
+	border-bottom: 1px solid var(--ms-stroke3);
+}
+
+#queryBottom div {
+	background: var(--ms-background1);
+	border-color: var(--ms-stroke2);
+	border-radius: var(--ms-radius-xlarge);
+	box-shadow: var(--ms-shadow2);
+}
+
+/* ---------- Tables: data grid ---------- */
+
+/* first column aligned with the labels of the filter above */
+table.table th:first-child, table.table td:first-child {
+	padding-left: 8px;
+}
+
+/* Style only the visible header row: thead contains an empty row for the column widths before */
+table.table tr.headers th {
+	font-weight: 600;
+	color: var(--ms-foreground1);
+	padding-top: 0.5em;
+	padding-bottom: 0.5em;
+	background: var(--ms-background1);
+	border-bottom: 1px solid var(--ms-stroke2);
+}
+
+table.table tr.headers th:hover {
+	background: var(--ms-subtle-hover);
+}
+
+.pageContent > table.table > thead, .pageContent > .contentCustomFilter > table.table > thead {
+	padding-top: 0;
+	top: 0;
+	background: var(--ms-background1);
+}
+
+/* Rows with fine separator instead of stripes */
+table tbody tr:nth-child(even), table tbody tr:nth-child(odd) {
+	background: transparent;
+}
+
+table.table tbody td {
+	border-bottom: 1px solid var(--ms-stroke3);
+}
+
+table.table tbody tr:hover {
+	background: var(--ms-subtle-hover);
+}
+
+table tbody tr:nth-child(even).selected,
+table tbody tr:nth-child(odd).selected {
+	background: var(--ms-brand-background2);
+}
+
+/* ---------- Forms: input with accent line at the bottom ---------- */
+
+.form .groupSingleRow, .form .groupItem {
+	border-radius: var(--ms-radius-xlarge);
+}
+
+input, .checkBoxContainer, select, textarea, .lookup .text {
+	padding: 0.3em 0.6em;
+	border: 1px solid var(--ms-stroke1);
+	border-bottom-color: var(--ms-stroke-accessible);
+	border-radius: var(--ms-radius-medium);
+	font-size: 14px;
+	background: var(--ms-background1);
+	color: var(--ms-foreground1);
+	font-family: inherit;
+	transition: border-color 0.1s, box-shadow 0.1s;
+}
+
+input:hover, select:hover, textarea:hover {
+	border-color: var(--ms-stroke1-hover);
+	border-bottom-color: var(--ms-foreground2);
+}
+
+input[disabled], .checkBoxContainer[disabled], select[disabled],
+	textarea[disabled], .form .lookup .text[disabled] {
+	border: 1px solid var(--ms-stroke2);
+	color: var(--ms-foreground-disabled);
+	background: transparent;
+}
+
+/* Focus: accent line at the bottom in the brand color, 2px (without moving the field) */
+input:focus-visible, textarea:focus-visible, select:focus-visible {
+	outline: none;
+	border-bottom-color: var(--ms-brand);
+	box-shadow: inset 0 -1px 0 var(--ms-brand);
+}
+
+input[type="checkbox"] {
+	accent-color: var(--ms-brand);
+}
+
+input[type="checkbox"]:focus-visible {
+	outline: 2px solid var(--ms-foreground1);
+	outline-offset: 2px;
+}
+
+.dropdown, .dropdown::selection {
+	border: none;
+	border-radius: var(--ms-radius-medium);
+	background: var(--ms-background1);
+	box-shadow: var(--ms-shadow16);
+}
+
+/* Labels like body 1 strong, a bit smaller */
+label {
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--ms-foreground1);
+}
+
+fieldset label {
+	font-size: 14px;
+	font-weight: 400;
+	color: var(--ms-foreground1);
+}
+
+/* ---------- Buttons: primary button, beside secondary button ---------- */
+
+button, button:hover {
+	/* !important: Minimal-J sets the padding of some buttons directly in the html (style="padding: 0.1rem") */
+	padding: 5px 12px !important;
+	min-width: 96px;
+	min-height: 32px;
+	border: 1px solid transparent;
+	border-radius: var(--ms-radius-medium);
+	font-family: inherit;
+	font-size: 14px;
+	line-height: 20px;
+	font-weight: 600;
+	color: #ffffff;
+	background: var(--ms-brand);
+	box-shadow: none;
+	transition: background-color 0.1s, border-color 0.1s;
+}
+
+button:hover {
+	background: var(--ms-brand-hover);
+}
+
+button:active {
+	background: var(--ms-brand-pressed);
+}
+
+button:focus-visible {
+	outline: 2px solid var(--ms-foreground1);
+	outline-offset: 1px;
+}
+
+/* Beside the main action (last button of the dialog) secondary buttons */
+.dialogFooter button:not(:last-child) {
+	color: var(--ms-foreground1);
+	background: var(--ms-background1);
+	border-color: var(--ms-stroke1);
+}
+
+.dialogFooter button:not(:last-child):hover {
+	background: var(--ms-background1-hover);
+	border-color: var(--ms-stroke1-hover);
+}
+
+.dialogFooter button:not(:last-child):active {
+	background: var(--ms-background1-pressed);
+}
+
+button[disabled], button:hover[disabled="true"] {
+	color: var(--ms-foreground-disabled);
+	background: var(--ms-background-disabled);
+	border-color: var(--ms-stroke2);
+}
+
+/* ---------- Dialogs: dialog surface ---------- */
+
+dialog {
+	--formGroupBackground: var(--ms-background2);
+	border: none;
+	border-radius: var(--ms-radius-xlarge);
+	background: var(--ms-background1);
+	box-shadow: var(--ms-shadow64);
+	overflow: hidden;
+}
+
+dialog::backdrop {
+	background: rgba(0, 0, 0, 0.4);
+}
+
+dialog.fullscreen {
+	border-radius: 0;
+}
+
+.dialogHeader {
+	padding-left: 1.5rem;
+	padding-top: 0.5rem;
+	font-size: 20px;
+	font-weight: 600;
+	line-height: 28px;
+	color: var(--ms-foreground1);
+	background: transparent;
+	border-bottom: none;
+}
+
+.dialogFooter {
+	padding-right: 1.5rem;
+	background: transparent;
+	border-top: none;
+}
+
+/* ---------- Context menu: menu ---------- */
+
+.contextMenu {
+	border: 1px solid transparent;
+	border-radius: var(--ms-radius-medium);
+	padding: 4px;
+	background: var(--ms-background1);
+	box-shadow: var(--ms-shadow16);
+}
+
+.contextMenu ul a {
+	border-radius: var(--ms-radius-medium);
+}
+
+.contextMenu ul a::after {
+	display: none;
+}
+
+/* ---------- Print ---------- */
+
+@media print {
+	body, #navigationContainer, .page, dialog {
+		background: white;
+		box-shadow: none;
+		padding: 0;
+	}
+}
+
+/* ---------- Application specific ----------
+   Not needed by Minimal-J itself and without effect as long as an application doesn't use these elements.
+   Can be reused: create form elements with the css class or make the element visible as described.
+   Everything above this section is independent of the application. */
+
+/* The version is hidden by mj.css. To show it an application adds in its own css file:
+   #applicationVersion { display: block; } */
+#applicationVersion {
+	position: fixed;
+	opacity: 0.6;
+	bottom: calc(var(--bodyGapWidth) + 0.25rem);
+	right: calc(var(--bodyGapWidth) + 1rem);
+	z-index: 10;
+	font-size: 10px;
+	color: var(--ms-foreground3);
+	pointer-events: none;
+}
+
+/* Text beside an action in a form element, css class set by the application */
+.formElementActionText {
+	color: var(--ms-foreground1) !important;
+}
+
+/* An address form element may have a max-height in the html for lower fields */
+.addressFormElement {
+	max-height: none !important;
+}

@@ -1,0 +1,40 @@
+= Office Theme
+
+White cards with light shadow on a gray surface after the design system Microsoft Fluent 2.
+
+image::doc/screenshot.png[]
+
+== How to use with the html frontend
+
+Add this module to the classpath and start a Minimal-J application with html frontend with -DMjCss=office.css
+
+The theme needs the body layout with headerNavigation, header, navigationContainer and pageContainer. It is
+available since Minimal-J 2.42.0.
+
+== How to use with the swing frontend
+
+image::doc/screenshot_swing.png[]
+
+Set the Look&Feel before the first window is opened:
+
+[source,java]
+----
+@Override
+public void initFrontend() {
+	OfficeLaf.setup();
+}
+----
+
+The values are in OfficeLaf.properties. The module needs FlatLaf like the swing frontend of Minimal-J. The
+application has to provide it. The classes for painting are in the theme light, with maven it is added by the dependency.
+
+== Application specific parts
+
+office.css works without any other css file. The last section "Application specific" contains styles for elements which
+Minimal-J itself doesn't create or show. They have no effect as long as an application doesn't use them:
+
+* `#applicationVersion` is hidden by default. Show it with `#applicationVersion { display: block; }`
+* `.formElementActionText` is a css class for texts in own form elements
+* `.addressFormElement` is a css class for own form elements with a limited height
+
+Own css files can be added after the theme: -DMjCss=office.css,my.css
