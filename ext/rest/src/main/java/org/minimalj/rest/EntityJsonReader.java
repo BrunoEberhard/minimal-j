@@ -18,7 +18,6 @@ import java.util.stream.Collectors;
 
 import org.minimalj.frontend.impl.json.JsonReader;
 import org.minimalj.model.properties.FieldProperty;
-import org.minimalj.model.properties.FlatProperties;
 import org.minimalj.model.properties.Properties;
 import org.minimalj.model.properties.Property;
 import org.minimalj.util.CloneHelper;
@@ -195,7 +194,7 @@ public class EntityJsonReader {
 	}
 
 	private static <T> T convert(T entity, Map<String, Object> values) {
-		Map<String, Property> properties = FlatProperties.getProperties(entity.getClass());
+		Map<String, Property> properties = Properties.getProperties(entity.getClass());
 		for (Map.Entry<String, Object> entry : values.entrySet()) {
 			String key = entry.getKey();
 			Object value = entry.getValue();
@@ -207,7 +206,7 @@ public class EntityJsonReader {
 			}
 			Property property = properties.get(key);
 			if (property == null) {
-				// FlatProperties doesn't support MethodProperties
+				// getter / setter pairs
 				property = Properties.getMethodProperty(entity.getClass(), key);
 				if (property == null) {
 					throw unknownField(entity.getClass(), key, writableFields(properties));
@@ -259,9 +258,14 @@ public class EntityJsonReader {
 			} else if (value instanceof Map map) {
 				if (property instanceof FieldProperty fieldProperty) {
 					List<Object> genericClasses = GenericUtils.getGenericClasses(fieldProperty.getDeclaringClass(), fieldProperty.getField());
+					Object existing = property.getValue(entity);
 					if (genericClasses != null) {
 						// with this Map<String, Map<String, CLAZZ>> works
 						value = convertMap(genericClasses, map);
+					} else if (existing != null && !(existing instanceof Map)) {
+						// embedded object: only the given fields change
+						convert(existing, map);
+						continue;
 					} else {
 						Class c2 = propertyClazz;
 						value = convert(c2, map);

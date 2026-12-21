@@ -7,6 +7,7 @@ import java.util.UUID;
 
 import org.junit.Assert;
 import org.junit.Test;
+import org.minimalj.model.annotation.Size;
 import org.minimalj.model.annotation.TechnicalField;
 import org.minimalj.model.annotation.TechnicalField.TechnicalFieldType;
 
@@ -78,6 +79,26 @@ public class EntityJsonTest {
 		output = EntityJsonReader.read(IntegerIdEntity.class, "{\"id\": \"9\", \"parent\": {\"id\": \"10\"}}");
 		Assert.assertEquals(Integer.valueOf(9), output.id);
 		Assert.assertEquals(Integer.valueOf(10), output.parent.id);
+	}
+
+	@Test
+	public void mergeEmbedded() {
+		EmbeddingEntity entity = new EmbeddingEntity();
+		entity.embedded.a = "a";
+		entity.embedded.b = "b";
+		EntityJsonReader.read(entity, "{\"embedded\": {\"b\": \"c\"}}");
+		Assert.assertEquals("a", entity.embedded.a);
+		Assert.assertEquals("c", entity.embedded.b);
+	}
+
+	public static class EmbeddingEntity {
+		public Integer id;
+		public final Embedded embedded = new Embedded();
+	}
+
+	public static class Embedded {
+		@Size(10)
+		public String a, b;
 	}
 
 	public static class IntegerIdEntity {
