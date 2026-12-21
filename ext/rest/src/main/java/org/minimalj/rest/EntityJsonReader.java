@@ -144,7 +144,7 @@ public class EntityJsonReader {
 			return clazz == Set.class ? new java.util.LinkedHashSet<>(list) : list;
 		} else if (IdUtils.hasId(clazz) && !(value instanceof Map)) {
 			Object idOnly = CloneHelper.newInstance(clazz);
-			IdUtils.setId(idOnly, IdUtils.convertId(clazz, value));
+			IdUtils.setId(idOnly, convertId(clazz, value));
 			return idOnly;
 		} else if (value instanceof Map map) {
 			return convert(clazz, map);
@@ -183,6 +183,11 @@ public class EntityJsonReader {
 		}
 	}
 
+	// JSON numbers are read as Long or Double, ids can also be given as String
+	private static Object convertId(Class<?> clazz, Object value) {
+		return value instanceof String s ? IdUtils.parseId(clazz, s) : IdUtils.convertId(clazz, value);
+	}
+
 	private static List<String> writableFields(Map<String, Property> properties) {
 		return properties.entrySet().stream()
 				.filter(e -> !(e.getValue() instanceof FieldProperty fieldProperty && fieldProperty.isTransient()))
@@ -197,7 +202,7 @@ public class EntityJsonReader {
 			if (key.equals("enum")) {
 				key = "eNum";
 			} else if (key.equals("id")) {
-				IdUtils.setId(entity, value);
+				IdUtils.setId(entity, convertId(entity.getClass(), value));
 				continue;
 			}
 			Property property = properties.get(key);
@@ -217,8 +222,7 @@ public class EntityJsonReader {
 					property.setValue(entity, value);
 				} else {
 					var idOnly = CloneHelper.newInstance(propertyClazz);
-					value = IdUtils.convertId(propertyClazz, value);
-					IdUtils.setId(idOnly, value);
+					IdUtils.setId(idOnly, convertId(propertyClazz, value));
 					property.setValue(entity, idOnly);
 				}
 			} else if (propertyClazz == List.class) {

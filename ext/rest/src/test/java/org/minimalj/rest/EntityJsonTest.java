@@ -70,6 +70,21 @@ public class EntityJsonTest {
 		EntityJsonReader.read(TestClass.class, "{\"unknown\": \"a\"}");
 	}
 
+	@Test
+	public void integerId() {
+		IntegerIdEntity output = EntityJsonReader.read(IntegerIdEntity.class, "{\"id\": 7, \"parent\": 8}");
+		Assert.assertEquals(Integer.valueOf(7), output.id);
+		Assert.assertEquals(Integer.valueOf(8), output.parent.id);
+		output = EntityJsonReader.read(IntegerIdEntity.class, "{\"id\": \"9\", \"parent\": {\"id\": \"10\"}}");
+		Assert.assertEquals(Integer.valueOf(9), output.id);
+		Assert.assertEquals(Integer.valueOf(10), output.parent.id);
+	}
+
+	public static class IntegerIdEntity {
+		public Integer id;
+		public IntegerIdEntity parent;
+	}
+
 	public record TestRecord(String text, BigDecimal amount, int count, TestClass entity, java.util.List<TestClass> list, String missing) {
 	}
 
