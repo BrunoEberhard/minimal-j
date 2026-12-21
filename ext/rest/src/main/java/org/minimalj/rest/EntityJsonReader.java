@@ -148,7 +148,7 @@ public class EntityJsonReader {
 		} else if (value instanceof Map map) {
 			return convert(clazz, map);
 		} else if (value instanceof String s) {
-			return clazz == String.class ? s : FieldUtils.parse(s, clazz);
+			return clazz == String.class ? s : parse(s, clazz);
 		} else if (value instanceof Number number) {
 			if (clazz == BigDecimal.class) {
 				return value instanceof Double d ? BigDecimal.valueOf(d) : BigDecimal.valueOf(number.longValue());
@@ -180,6 +180,16 @@ public class EntityJsonReader {
 		} else {
 			throw new IllegalArgumentException("" + genericClasses);
 		}
+	}
+
+	// FieldUtils returns null for an unknown enum value, the caller should know about it
+	private static Object parse(String s, Class<?> clazz) {
+		Object value = FieldUtils.parse(s, clazz);
+		if (value == null && clazz.isEnum() && !StringUtils.isEmpty(s)) {
+			String allowed = Arrays.stream(clazz.getEnumConstants()).map(e -> ((Enum<?>) e).name()).collect(Collectors.joining(", "));
+			throw new IllegalArgumentException("Unknown value '" + s + "' for " + clazz.getSimpleName() + ", allowed: " + allowed);
+		}
+		return value;
 	}
 
 	// JSON numbers are read as Long or Double, ids can also be given as String
@@ -235,7 +245,7 @@ public class EntityJsonReader {
 				Set set = (Set) property.getValue(entity);
 				convertEnumSet(set, property.getGenericClass(), (List) value);
 			} else if (value instanceof String s) {
-				value = FieldUtils.parse(s, propertyClazz);
+				value = parse(s, propertyClazz);
 				property.setValue(entity, value);
 			} else if (value instanceof Double d) {
 				if (propertyClazz == BigDecimal.class) {

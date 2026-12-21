@@ -81,6 +81,11 @@ public class EntityJsonTest {
 		Assert.assertEquals(Integer.valueOf(10), output.parent.id);
 	}
 
+	@Test(expected = IllegalArgumentException.class)
+	public void unknownEnumValue() {
+		EntityJsonReader.read(TestClass.class, "{\"testEnum\": \"X\"}");
+	}
+
 	@Test
 	public void mergeEmbedded() {
 		EmbeddingEntity entity = new EmbeddingEntity();
