@@ -49,6 +49,30 @@ public class EntityJsonTest {
 		Assert.assertEquals(input.createUser, output.createUser);
 	}
 	
+	@Test
+	public void record() {
+		TestRecord output = EntityJsonReader.read(TestRecord.class, "{\"text\": \"a\", \"amount\": 2.5, \"count\": 3, \"entity\": {\"s\": \"b\"}, \"list\": [{\"s\": \"c\"}]}");
+		Assert.assertEquals("a", output.text());
+		Assert.assertTrue(new BigDecimal("2.5").compareTo(output.amount()) == 0);
+		Assert.assertEquals(3, output.count());
+		Assert.assertEquals("b", output.entity().s);
+		Assert.assertEquals("c", output.list().get(0).s);
+		Assert.assertNull(output.missing());
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void unknownFieldInRecord() {
+		EntityJsonReader.read(TestRecord.class, "{\"txt\": \"a\"}");
+	}
+
+	@Test(expected = IllegalArgumentException.class)
+	public void unknownField() {
+		EntityJsonReader.read(TestClass.class, "{\"unknown\": \"a\"}");
+	}
+
+	public record TestRecord(String text, BigDecimal amount, int count, TestClass entity, java.util.List<TestClass> list, String missing) {
+	}
+
 	public static class TestClass {
 		
 		public Object id;

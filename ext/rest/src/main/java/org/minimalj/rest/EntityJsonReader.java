@@ -1,8 +1,15 @@
 package org.minimalj.rest;
 
 import java.io.InputStream;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.ParameterizedType;
+import java.lang.reflect.RecordComponent;
+import java.lang.reflect.Type;
 import java.math.BigDecimal;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -76,8 +83,92 @@ public class EntityJsonReader {
 	}
 
 	private static <T> T convert(Class<T> clazz, Map<String, Object> values) {
+		if (clazz.isRecord()) {
+			return convertRecord(clazz, values);
+		}
 		T entity = clazz == Map.class ? (T) new LinkedHashMap() : CloneHelper.newInstance(clazz);
 		return convert(entity, values);
+	}
+
+	/**
+	 * Records (e.g. transactions) are created with their canonical constructor. Components missing in the input are
+	 * null (or the default of a primitive type).
+	 */
+	private static <T> T convertRecord(Class<T> clazz, Map<String, Object> values) {
+		RecordComponent[] components = clazz.getRecordComponents();
+		Set<String> names = Arrays.stream(components).map(RecordComponent::getName).collect(Collectors.toSet());
+		for (String key : values.keySet()) {
+			if (!names.contains(key)) {
+				throw unknownField(clazz, key, names);
+			}
+		}
+		Object[] arguments = new Object[components.length];
+		Class<?>[] types = new Class<?>[components.length];
+		for (int i = 0; i < components.length; i++) {
+			RecordComponent component = components[i];
+			types[i] = component.getType();
+			arguments[i] = convertValue(component.getType(), component.getGenericType(), values.get(component.getName()));
+		}
+		try {
+			Constructor<T> constructor = clazz.getDeclaredConstructor(types);
+			constructor.setAccessible(true);
+			return constructor.newInstance(arguments);
+		} catch (InvocationTargetException x) {
+			if (x.getCause() instanceof RuntimeException runtimeException) {
+				throw runtimeException;
+			}
+			throw new RuntimeException(x.getCause());
+		} catch (ReflectiveOperationException x) {
+			throw new RuntimeException(x);
+		}
+	}
+
+	private static Object convertValue(Class<?> clazz, Type genericType, Object value) {
+		if (value == null) {
+			if (clazz == Boolean.TYPE) {
+				return false;
+			} else if (clazz.isPrimitive()) {
+				return convertValue(clazz, genericType, 0L);
+			}
+			return null;
+		} else if (clazz == List.class || clazz == Set.class) {
+			if (!(value instanceof List)) {
+				throw new IllegalArgumentException("List expected, not " + value);
+			}
+			Type elementType = genericType instanceof ParameterizedType parameterized ? parameterized.getActualTypeArguments()[0] : Object.class;
+			Class<?> elementClass = elementType instanceof Class<?> c ? c : (Class<?>) ((ParameterizedType) elementType).getRawType();
+			List<Object> list = new ArrayList<>();
+			for (Object element : (List<?>) value) {
+				list.add(convertValue(elementClass, elementType, element));
+			}
+			return clazz == Set.class ? new java.util.LinkedHashSet<>(list) : list;
+		} else if (IdUtils.hasId(clazz) && !(value instanceof Map)) {
+			Object idOnly = CloneHelper.newInstance(clazz);
+			IdUtils.setId(idOnly, IdUtils.convertId(clazz, value));
+			return idOnly;
+		} else if (value instanceof Map map) {
+			return convert(clazz, map);
+		} else if (value instanceof String s) {
+			return clazz == String.class ? s : FieldUtils.parse(s, clazz);
+		} else if (value instanceof Number number) {
+			if (clazz == BigDecimal.class) {
+				return value instanceof Double d ? BigDecimal.valueOf(d) : BigDecimal.valueOf(number.longValue());
+			} else if (clazz == Integer.class || clazz == Integer.TYPE) {
+				return number.intValue();
+			} else if (clazz == Long.class || clazz == Long.TYPE) {
+				return number.longValue();
+			} else if (clazz == Double.class || clazz == Double.TYPE) {
+				return number.doubleValue();
+			}
+			throw new IllegalArgumentException("Number not allowed for " + clazz.getSimpleName() + ": " + value);
+		} else if (value instanceof Boolean && (clazz == Boolean.class || clazz == Boolean.TYPE)) {
+			return value;
+		}
+		throw new IllegalArgumentException("Value not allowed for " + clazz.getSimpleName() + ": " + value);
+	}
+
+	private static IllegalArgumentException unknownField(Class<?> clazz, String key, Collection<String> allowed) {
+		return new IllegalArgumentException("Unknown field " + key + " in " + clazz.getSimpleName() + ", allowed: " + String.join(", ", allowed));
 	}
 
 	private static Map convertMap(List<Object> genericClasses, Map input) {
@@ -90,6 +181,12 @@ public class EntityJsonReader {
 		} else {
 			throw new IllegalArgumentException("" + genericClasses);
 		}
+	}
+
+	private static List<String> writableFields(Map<String, Property> properties) {
+		return properties.entrySet().stream()
+				.filter(e -> !(e.getValue() instanceof FieldProperty fieldProperty && fieldProperty.isTransient()))
+				.map(Map.Entry::getKey).collect(Collectors.toList());
 	}
 
 	private static <T> T convert(T entity, Map<String, Object> values) {
@@ -108,12 +205,10 @@ public class EntityJsonReader {
 				// FlatProperties doesn't support MethodProperties
 				property = Properties.getMethodProperty(entity.getClass(), key);
 				if (property == null) {
-					System.out.println("Not found: " + entity.getClass().getSimpleName() + "." + key + " for " + value);
-					continue;
+					throw unknownField(entity.getClass(), key, writableFields(properties));
 				}
 			} else if (property instanceof FieldProperty fieldProperty && fieldProperty.isTransient()) {
-				System.out.println("Ignore transient field: " + fieldProperty.toString());
-				continue;
+				throw new IllegalArgumentException("Field " + key + " of " + entity.getClass().getSimpleName() + " is transient and cannot be set");
 			}
 			var propertyClazz = property.getClazz();
 			if (IdUtils.hasId(propertyClazz)) {
